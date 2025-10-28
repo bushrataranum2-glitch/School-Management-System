@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Result Portal</title>
+  <style>
+    body {
+      font-family: Poppins, sans-serif;
+      margin: 0;
+      background: #f5f7fb;
+      color: #1e293b;
+    }
+
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    header p {
+      margin: 5px 0 0 0;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 15px;
+    }
+
+    h2 {
+      color: #2563eb;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 1px solid #e2e8f0;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: #2563eb;
+      color: white;
+    }
+
+    .status-pass {
+      color: green;
+      font-weight: bold;
+    }
+
+    .status-fail {
+      color: red;
+      font-weight: bold;
+    }
+
+    .summary {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .actions {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .actions button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    .actions button:hover {
+      background: #1e40af;
+    }
+
+    @media(max-width:768px) {
+
+      table,
+      th,
+      td {
+        font-size: 12px;
+      }
+
+      header {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Sunrise Public School</h1>
+    <p>Student Result Portal</p>
+    <p>ID: <span id="stu-id">-</span> | Name: <span id="stu-name">-</span> | Class: <span id="stu-class">-</span></p>
+  </header>
+
+  <div class="container">
+    <h2>Your Results</h2>
+
+    <table id="resultTable">
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Subject</th>
+          <th>Max Marks</th>
+          <th>Marks Obtained</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="5">Loading results...</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="actions">
+      <button onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+      authDomain: "login---signup-6f9a6.firebaseapp.com",
+      projectId: "login---signup-6f9a6",
+      storageBucket: "login---signup-6f9a6.firebasestorage.app",
+      messagingSenderId: "711673462357",
+      appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const resultTableBody = document.querySelector("#resultTable tbody");
+    const summaryDiv = document.getElementById("summary");
+    const stuIdSpan = document.getElementById("stu-id");
+    const stuNameSpan = document.getElementById("stu-name");
+    const stuClassSpan = document.getElementById("stu-class");
+
+    // Calculate grade
+    function calculateGrade(marks, maxMarks) {
+      const percent = (marks / maxMarks) * 100;
+      if (percent >= 90) return "A+";
+      else if (percent >= 80) return "A";
+      else if (percent >= 70) return "B+";
+      else if (percent >= 60) return "B";
+      else if (percent >= 50) return "C";
+      else return "F";
+    }
+
+    // Load results for logged-in student
+    async function loadResultsByEmail(email) {
+      const q = query(collection(db, "results"), where("email", "==", email));
+      const snapshot = await getDocs(q);
+      resultTableBody.innerHTML = "";
+
+      if (snapshot.empty) {
+        resultTableBody.innerHTML = "<tr><td colspan='5'>No results found.</td></tr>";
+        summaryDiv.textContent = "";
+        return;
+      }
+
+      let totalMarks = 0, totalMax = 0;
+      let studentName = "", studentClass = "", rollNo = "";
+
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
+        const grade = calculateGrade(data.marks, data.maxMarks);
+        totalMarks += data.marks;
+        totalMax += data.maxMarks;
+        studentName = data.studentName;
+        studentClass = data.class;
+        rollNo = data.roll;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+      <td>${data.roll}</td>
+      <td>${data.subject}</td>
+      <td>${data.maxMarks}</td>
+      <td>${data.marks}</td>
+      <td class="${grade === 'F' ? 'status-fail' : 'status-pass'}">${grade}</td>
+    `;
+        resultTableBody.appendChild(row);
+      });
+
+      stuIdSpan.textContent = rollNo;
+      stuNameSpan.textContent = studentName;
+      stuClassSpan.textContent = studentClass;
+
+      const percentage = ((totalMarks / totalMax) * 100).toFixed(2);
+      const finalStatus = (percentage >= 50) ? "PASS" : "FAIL";
+      summaryDiv.innerHTML = `Total Marks: ${totalMarks} / ${totalMax} <br> Percentage: ${percentage}% <br> Result: <span class="${finalStatus === 'PASS' ? 'status-pass' : 'status-fail'}">${finalStatus}</span>`;
+    }
+
+    // Check if student is logged in
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        // Use user's email to fetch results
+        loadResultsByEmail(user.email);
+      } else {
+        resultTableBody.innerHTML = "<tr><td colspan='5'>Please log in to see your results.</td></tr>";
+        summaryDiv.textContent = "";
+        stuIdSpan.textContent = "-";
+        stuNameSpan.textContent = "-";
+        stuClassSpan.textContent = "-";
+      }
+    });
+  </script>
+
+</body>
+
+</html>

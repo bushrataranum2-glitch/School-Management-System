@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Attendance</title>
+<style>
+body { font-family:'Poppins',sans-serif; margin:0; background:#f0f4f8; color:#1f2937; }
+header { background:linear-gradient(90deg,#4f46e5,#2563eb); color:white; padding:20px 30px; text-align:center; }
+header h1 { margin:0; font-size:24px; font-weight:600; }
+.container { max-width:1000px; margin:25px auto; padding:0 20px; }
+.subject-card { background:#fff; padding:20px; border-radius:15px; box-shadow:0 6px 20px rgba(0,0,0,0.08); margin-bottom:20px; }
+.status.green{background:#16a34a;color:white;padding:2px 8px;border-radius:12px;}
+.status.orange{background:#f59e0b;color:white;padding:2px 8px;border-radius:12px;}
+.status.red{background:#dc2626;color:white;padding:2px 8px;border-radius:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sunrise Public School</h1>
+  <p>Student Dashboard - Attendance</p>
+</header>
+
+<div class="container">
+  <div class="profile-info">
+    <h2 id="studentName">Loading...</h2>
+    <p id="studentEmail"></p>
+  </div>
+  <div id="attendanceContainer"><p>Loading attendance...</p></div>
+  <div id="totalAttendance"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+  authDomain: "login---signup-6f9a6.firebaseapp.com",
+  projectId: "login---signup-6f9a6",
+  storageBucket: "login---signup-6f9a6.appspot.com",
+  messagingSenderId: "711673462357",
+  appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const studentName = document.getElementById("studentName");
+const studentEmail = document.getElementById("studentEmail");
+const attendanceContainer = document.getElementById("attendanceContainer");
+const totalAttendanceDiv = document.getElementById("totalAttendance");
+
+onAuthStateChanged(auth, async user => {
+  if (!user) return attendanceContainer.innerHTML = "<p>Please login to view attendance.</p>";
+  const email = user.email;
+  studentEmail.textContent = email;
+  const snap = await getDocs(query(collection(db, "students"), where("email","==",email)));
+  if (!snap.empty) studentName.textContent = snap.docs[0].data().name;
+  loadAttendance(email);
+});
+
+async function loadAttendance(email){
+  attendanceContainer.innerHTML="<p>Loading...</p>";
+  const snap = await getDocs(query(collection(db,"attendance"), where("email","==",email)));
+  if(snap.empty){ attendanceContainer.innerHTML="<p>No attendance records found.</p>"; return; }
+
+  const dataBySubject = {};
+  snap.forEach(doc=>{
+    const d = doc.data();
+    if(!dataBySubject[d.subject]) dataBySubject[d.subject]=[];
+    dataBySubject[d.subject].push(d);
+  });
+
+  attendanceContainer.innerHTML="";
+  let present=0,total=0;
+
+  for(const subject in dataBySubject){
+    const rec = dataBySubject[subject];
+    const pres = rec.filter(r=>r.present).length;
+    const per = (pres/rec.length)*100;
+    const color = per>=75?"green":per>=50?"orange":"red";
+    present+=pres; total+=rec.length;
+    const div=document.createElement("div");
+    div.className="subject-card";
+    div.innerHTML=`<h3>${subject}</h3>
+      <p>Present: ${pres}/${rec.length} <span class="status ${color}">${per.toFixed(1)}%</span></p>`;
+    attendanceContainer.appendChild(div);
+  }
+
+  totalAttendanceDiv.textContent=`Total Attendance: ${present}/${total} (${(present/total*100).toFixed(1)}%)`;
+}
+</script>
+</body>
+</html>

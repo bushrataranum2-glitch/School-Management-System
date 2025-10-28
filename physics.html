@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <title>Physics Assignments</title>
+  <link rel="stylesheet" href="physics.css">
+</head>
+<body>
+
+<header>
+  <h1>Physics Assignments</h1>
+  <p>Welcome to your Physics Assignments Dashboard</p>
+</header>
+
+<main>
+
+  
+  <section class="assignments">
+    <h2>Assignment List</h2>
+
+    <div class="assignment-card">
+      <h3>Assignment 1: Motion</h3>
+      <p>Define speed, velocity, and acceleration with examples.</p>
+      <p><strong>Due Date:</strong> 22 Oct 2025</p>
+    </div>
+
+    <div class="assignment-card">
+      <h3>Assignment 2: Force and Laws of Motion</h3>
+      <p>Explain Newton's three laws of motion with real-life examples.</p>
+      <p><strong>Due Date:</strong> 28 Oct 2025</p>
+    </div>
+
+    <div class="assignment-card">
+      <h3>Assignment 3: Work, Power, and Energy</h3>
+      <p>Write the formulas of work, power, and kinetic energy with units.</p>
+      <p><strong>Due Date:</strong> 02 Nov 2025</p>
+    </div>
+
+  </section>
+
+  
+  <section class="quiz">
+    <h2>Quick Physics Quiz</h2>
+    <p>What is the SI unit of force?</p>
+    <input type="text" placeholder="Your answer here">
+    <button>Submit</button>
+  </section>
+
+  
+  <section class="upload">
+    <h2>Submit Your Work</h2>
+    <p>Upload your completed assignment file here:</p>
+    <input type="file" name="upload">
+    <button>Upload</button>
+  </section>
+
+</main>
+
+<footer>
+  <p>Created by <strong>Bushra Taranum</strong> | Class 10 | 2025</p>
+</footer>
+
+<script>
+ 
+  const quizButton = document.querySelector('.quiz button');
+  const quizInput = document.querySelector('.quiz input');
+  const quizSection = document.querySelector('.quiz');
+
+  quizButton.addEventListener('click', () => {
+    const answer = quizInput.value.trim().toLowerCase();
+    if (answer === "newton" || answer === "n") {
+      quizSection.innerHTML = `
+        <h2>✅ Correct!</h2>
+        <p>The SI unit of force is Newton (N).</p>
+      `;
+    } else if (answer === "") {
+      alert("Please enter an answer before submitting!");
+    } else {
+      quizSection.innerHTML = `
+        <h2>❌ Incorrect!</h2>
+        <p>Correct answer: Newton (N)</p>
+      `;
+    }
+  });
+
+ 
+  const uploadButton = document.querySelector('.upload button');
+  const fileInput = document.querySelector('.upload input');
+  const uploadSection = document.querySelector('.upload');
+
+  uploadButton.addEventListener('click', () => {
+    if (fileInput.files.length === 0) {
+      alert("Please select a file before uploading!");
+    } else {
+      const fileName = fileInput.files[0].name;
+      uploadSection.innerHTML = `
+        <h2>📎 File Uploaded!</h2>
+        <p>Successfully uploaded: <strong>${fileName}</strong></p>
+      `;
+    }
+  });
+</script>
+
+</body>
+</html>

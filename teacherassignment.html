@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teacher Assignments</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f5f7fb;
+      margin: 0;
+      color: #1e293b;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+    h1, h2 {
+      margin: 0 0 15px;
+      color: #1f2937;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea,
+    input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      margin-top: 6px;
+      font-size: 15px;
+    }
+    .btn {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn:hover {
+      background: #1e40af;
+    }
+    .msg {
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .assignment-card {
+      background: #f9fafb;
+      border: 1px solid #e6eefc;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .assignment-card h4 {
+      margin: 0 0 6px;
+    }
+    .download {
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .submission-card {
+      background: #eef2ff;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #c7d2fe;
+      font-size: 15px;
+    }
+    .submission-card a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .submission-time {
+      font-size: 13px;
+      color: #64748b;
+    }
+    .submitted-text {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 8px;
+      margin-top: 6px;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🧑‍🏫 Post Assignment (Link)</h1>
+      <form id="uploadForm">
+        <label for="subject">Subject</label>
+        <select id="subject" required>
+          <option value="">Select subject</option>
+          <option>Maths</option>
+          <option>Physics</option>
+          <option>Chemistry</option>
+          <option>Biology</option>
+          <option>Hindi</option>
+          <option>Social</option>
+          <option>Computer</option>
+          <option>Sports</option>
+          <option>Arts</option>
+          <option>General Knowledge</option>
+        </select>
+
+        <label for="assignmentTitle">Assignment Title</label>
+        <input id="assignmentTitle" type="text" placeholder="e.g. Chapter 5 - Exercise" required>
+
+        <label for="assignmentDesc">Description</label>
+        <textarea id="assignmentDesc" rows="5" placeholder="Short description of the assignment" required></textarea>
+
+        <label for="assignmentDate">Due Date</label>
+        <input id="assignmentDate" type="date" required>
+
+        <label for="assignmentLink">Assignment Link</label>
+        <input id="assignmentLink" type="url" placeholder="Paste Google Drive / PDF link" required>
+
+        <button class="btn" type="submit">Post Assignment</button>
+        <p id="uploadMessage" class="msg"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📄 Recent Assignments</h2>
+      <div id="assignmentDisplay">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2>🧾 Student Submissions</h2>
+      <div id="submissionDisplay">Loading...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      serverTimestamp,
+      getDocs,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+      authDomain: "login---signup-6f9a6.firebaseapp.com",
+      projectId: "login---signup-6f9a6",
+      storageBucket: "login---signup-6f9a6.appspot.com",
+      messagingSenderId: "711673462357",
+      appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const uploadForm = document.getElementById("uploadForm");
+    const uploadMessage = document.getElementById("uploadMessage");
+    const assignmentDisplay = document.getElementById("assignmentDisplay");
+    const submissionDisplay = document.getElementById("submissionDisplay");
+
+    // Post Assignment
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      uploadMessage.textContent = "";
+
+      const subject = document.getElementById("subject").value;
+      const title = document.getElementById("assignmentTitle").value.trim();
+      const desc = document.getElementById("assignmentDesc").value.trim();
+      const dueDate = document.getElementById("assignmentDate").value;
+      const fileURL = document.getElementById("assignmentLink").value.trim();
+
+      if (!subject || !title || !desc || !dueDate || !fileURL) {
+        uploadMessage.style.color = "red";
+        uploadMessage.textContent = "⚠️ Please fill all fields.";
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "assignments"), {
+          subject,
+          title,
+          desc,
+          dueDate,
+          fileURL,
+          fileName: "External Link",
+          createdAt: serverTimestamp(),
+        });
+        uploadMessage.style.color = "green";
+        uploadMessage.textContent = "✅ Assignment posted successfully!";
+        uploadForm.reset();
+        loadAssignments();
+      } catch (err) {
+        console.error(err);
+        uploadMessage.style.color = "red";
+        uploadMessage.textContent = "❌ Error posting assignment.";
+      }
+    });
+
+    // Load Assignments
+    async function loadAssignments() {
+      assignmentDisplay.innerHTML = "Loading...";
+      try {
+        const q = query(collection(db, "assignments"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          assignmentDisplay.innerHTML = "<p>No assignments yet.</p>";
+          return;
+        }
+        assignmentDisplay.innerHTML = "";
+        snap.forEach((doc) => {
+          const d = doc.data();
+          const card = document.createElement("div");
+          card.className = "assignment-card";
+          card.innerHTML = `
+            <h4>${d.title} <small style="color:#64748b;">(${d.subject})</small></h4>
+            <p>${d.desc}</p>
+            <p>📅 Due: ${d.dueDate}</p>
+            <a class="download" href="${d.fileURL}" target="_blank">📎 View Assignment</a>
+          `;
+          assignmentDisplay.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+        assignmentDisplay.innerHTML = "<p>Error loading assignments.</p>";
+      }
+      loadSubmissions();
+    }
+
+    // Load Submissions (show submitted text)
+    async function loadSubmissions() {
+      submissionDisplay.innerHTML = "Loading...";
+      try {
+        const q = query(collection(db, "submissions"), orderBy("submittedAt", "desc"));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          submissionDisplay.innerHTML = "<p>No submissions yet.</p>";
+          return;
+        }
+        submissionDisplay.innerHTML = "";
+        snap.forEach((doc) => {
+          const s = doc.data();
+          const time = s.submittedAt?.toDate ? s.submittedAt.toDate().toLocaleString() : "Unknown Time";
+          const div = document.createElement("div");
+          div.className = "submission-card";
+          div.innerHTML = `
+            <strong>${s.studentName}</strong> submitted <strong>${s.assignmentTitle}</strong>
+            <br>📘 Subject: ${s.subject}
+            <br>🕒 <span class="submission-time">${time}</span>
+            <div class="submitted-text">${s.answerText || "(No text submitted)"}</div>
+            <br><a href="${s.fileURL || '#'}" target="_blank">📎 Assignment Link</a>
+          `;
+          submissionDisplay.appendChild(div);
+        });
+      } catch (err) {
+        console.error(err);
+        submissionDisplay.innerHTML = "<p>Error loading submissions.</p>";
+      }
+    }
+
+    // Initial Load
+    loadAssignments();
+  </script>
+</body>
+</html>

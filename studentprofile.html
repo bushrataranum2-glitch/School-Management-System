@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Profile</title>
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: linear-gradient(120deg, #e3f2fd, #f1f8e9);
+  min-height: 100vh;
+}
+
+.container {
+  width: 90%;
+  max-width: 900px;
+  margin: 40px auto;
+}
+
+h1 {
+  text-align: center;
+  color: #2e7d32;
+  margin-bottom: 30px;
+}
+
+/* Profile Card */
+.profile-card {
+  background: #fff;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 25px;
+  transition: 0.3s;
+}
+
+.profile-card:hover {
+  transform: translateY(-3px);
+}
+
+.profile-card img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 4px solid #4caf50;
+  object-fit: cover;
+  background-color: #fff;
+}
+
+.profile-card div h2 {
+  font-size: 24px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.profile-card div p {
+  margin: 5px 0;
+  color: #555;
+  font-size: 15px;
+}
+
+/* Edit Button */
+#editBtn {
+  display: block;
+  margin: 0 auto 20px;
+  padding: 10px 20px;
+  background: #1565c0;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+#editBtn:hover {
+  background: #0d47a1;
+}
+
+/* Info Box (Form) */
+.info-box {
+  background: #fff;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.info-box h3 {
+  margin-bottom: 15px;
+  font-size: 20px;
+  color: #1565c0;
+  border-bottom: 2px solid #1565c0;
+  padding-bottom: 8px;
+}
+
+.info-box form label {
+  display: block;
+  margin: 10px 0 5px;
+  font-weight: 600;
+  color: #333;
+}
+
+.info-box form input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #cfd8dc;
+  font-size: 15px;
+}
+
+.info-box form button {
+  margin-top: 15px;
+  padding: 12px 20px;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.info-box form button:hover {
+  background: #1b5e20;
+}
+
+#statusMsg {
+  margin-top: 12px;
+  font-weight: 500;
+  color: #1565c0;
+}
+
+/* Responsive */
+@media(max-width: 720px){
+  .profile-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  .profile-card img { margin-bottom: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>My Profile</h1>
+
+  <div class="profile-card">
+    <img id="profilePhoto" src="default-avatar.png" alt="Profile Photo">
+    <div>
+      <h2 id="studentName">Student Name</h2>
+      <p><strong>Class:</strong> <span id="studentClass"></span></p>
+      <p><strong>Roll No:</strong> <span id="studentRoll"></span></p>
+      <p><strong>Email:</strong> <span id="studentEmail"></span></p>
+    </div>
+  </div>
+
+  <button id="editBtn" style="display:none;">Edit Profile</button>
+
+  <div class="info-box">
+    <h3>Edit / Complete Profile</h3>
+    <form id="profileForm">
+      <label>Full Name</label>
+      <input type="text" id="nameInput" required>
+
+      <label>Class</label>
+      <input type="text" id="classInput" required>
+
+      <label>Roll Number</label>
+      <input type="text" id="rollInput" required>
+
+      <label>Email</label>
+      <input type="email" id="emailInput" required readonly>
+
+      <label>Photo URL</label>
+      <input type="url" id="photoInput" placeholder="Paste image link">
+
+      <button type="submit">Save Profile</button>
+      <p id="statusMsg"></p>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs, setDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+  authDomain: "login---signup-6f9a6.firebaseapp.com",
+  projectId: "login---signup-6f9a6",
+  storageBucket: "login---signup-6f9a6.appspot.com",
+  messagingSenderId: "711673462357",
+  appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const profilePhoto = document.getElementById('profilePhoto');
+const studentNameEl = document.getElementById('studentName');
+const studentClass = document.getElementById('studentClass');
+const studentRoll = document.getElementById('studentRoll');
+const studentEmail = document.getElementById('studentEmail');
+
+const nameInput = document.getElementById('nameInput');
+const classInput = document.getElementById('classInput');
+const rollInput = document.getElementById('rollInput');
+const emailInput = document.getElementById('emailInput');
+const photoInput = document.getElementById('photoInput');
+const statusMsg = document.getElementById('statusMsg');
+const profileForm = document.getElementById('profileForm');
+const editBtn = document.getElementById('editBtn');
+
+let docId = "";
+
+onAuthStateChanged(auth, async user => {
+  if(!user) return;
+  const email = user.email;
+  emailInput.value = email;
+
+  const q = query(collection(db,"students"), where("email","==",email));
+  const snap = await getDocs(q);
+
+  if(!snap.empty){
+    const data = snap.docs[0].data();
+    docId = snap.docs[0].id;
+
+    studentNameEl.textContent = data.name;
+    studentClass.textContent = data.class;
+    studentRoll.textContent = data.roll || "";
+    studentEmail.textContent = data.email;
+    profilePhoto.src = data.photo || "default-avatar.png";
+
+    nameInput.value = data.name;
+    classInput.value = data.class;
+    rollInput.value = data.roll || "";
+    photoInput.value = data.photo || "";
+
+    // Disable form
+    nameInput.disabled = true;
+    classInput.disabled = true;
+    rollInput.disabled = true;
+    photoInput.disabled = true;
+    profileForm.querySelector('button[type="submit"]').style.display = "none";
+    editBtn.style.display = "block";
+  } else {
+    docId = email;
+    editBtn.style.display = "none";
+    nameInput.disabled = false;
+    classInput.disabled = false;
+    rollInput.disabled = false;
+    photoInput.disabled = false;
+  }
+});
+
+editBtn.addEventListener('click', () => {
+  nameInput.disabled = false;
+  classInput.disabled = false;
+  rollInput.disabled = false;
+  photoInput.disabled = false;
+  profileForm.querySelector('button[type="submit"]').style.display = "block";
+  editBtn.style.display = "none";
+});
+
+profileForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  statusMsg.textContent = "Saving...";
+  try {
+    await setDoc(doc(db,"students",docId), {
+      name: nameInput.value.trim(),
+      class: classInput.value.trim(),
+      roll: rollInput.value.trim(),
+      email: emailInput.value.trim(),
+      photo: photoInput.value.trim()
+    }, { merge:true });
+
+    statusMsg.textContent = "Profile saved!";
+
+    profilePhoto.src = photoInput.value || "default-avatar.png";
+    studentNameEl.textContent = nameInput.value;
+    studentClass.textContent = classInput.value;
+    studentRoll.textContent = rollInput.value;
+
+    // Disable form again
+    nameInput.disabled = true;
+    classInput.disabled = true;
+    rollInput.disabled = true;
+    photoInput.disabled = true;
+    profileForm.querySelector('button[type="submit"]').style.display = "none";
+    editBtn.style.display = "block";
+  } catch(err){
+    console.error(err);
+    statusMsg.textContent="Error saving profile";
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Assignments</title>
+<style>
+body { font-family:"Poppins",sans-serif; margin:0; background:#f5f7fb; color:#1e293b; }
+header { display:flex; justify-content:space-between; align-items:center; background:#2563eb; color:white; padding:15px 30px; flex-wrap:wrap; }
+.school { display:flex; align-items:center; gap:15px; }
+.logo { width:60px; height:60px; border-radius:8px; }
+.student h2 { margin:0; }
+.container { max-width:1000px; margin:30px auto; padding:0 15px; }
+.subjects { display:flex; flex-wrap:wrap; gap:15px; margin-bottom:20px; }
+.subject-card { flex:1 1 calc(25% - 15px); background:#fff; border-radius:10px; padding:15px; text-align:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform 0.2s, background 0.2s; }
+.subject-card:hover { transform:translateY(-2px); background:#e0f0ff; }
+.subject-card.active { background:#2563eb; color:white; }
+.assignments { display:flex; flex-direction:column; gap:15px; margin-bottom:30px; }
+.assignment-card { background:#f9fafb; border:1px solid #e2e8f0; padding:15px 20px; border-radius:10px; transition:transform 0.2s; position:relative; }
+.assignment-card h3 { margin:0 0 6px 0; color:#cb4a1b; }
+.assignment-card p { margin:4px 0; color:#475569; }
+.assignment-card a { display:inline-block; margin-top:5px; color:#2563eb; text-decoration:none; font-weight:500; }
+.assignment-card a:hover { text-decoration:underline; }
+.assignment-card.overdue { border-left:5px solid #dc2626; }
+.assignment-card.due-today { border-left:5px solid #facc15; }
+.assignment-card.upcoming { border-left:5px solid #16a34a; }
+
+textarea.answer-box {
+  width: 100%;
+  height: 180px;
+  padding: 12px;
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  resize: vertical;
+  margin-top: 8px;
+  background-color: #fff;
+}
+
+.submit-btn { margin-top:10px; padding:10px 18px; background:#16a34a; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:500; font-size:15px; }
+.submit-btn:disabled { background:#94a3b8; cursor:not-allowed; }
+
+.submissions-section { background:#fff; padding:15px 20px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); margin-top:30px; }
+.submissions-section h3 { color:#2563eb; margin-top:0; }
+.submission-card { border:1px solid #e2e8f0; padding:10px; border-radius:8px; margin-bottom:10px; background:#f9fafb; }
+
+footer { text-align:center; color:#64748b; margin:25px 0; font-size:13px; }
+@media(max-width:900px){ .subject-card { flex:1 1 calc(33% - 15px); } }
+@media(max-width:600px){ .subject-card { flex:1 1 calc(50% - 15px); } }
+@media(max-width:400px){ .subject-card { flex:1 1 100%; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="school">
+    <img src="logo.jpg" alt="School Logo" class="logo" />
+    <div><h1>Sunrise Public School</h1><p>Academic Year: 2024–2025</p></div>
+  </div>
+  <div class="student">
+    <h2>Assignments</h2>
+    <p>Welcome, <span id="stu-name">Aarav Sharma</span></p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="subjects" id="subjectsContainer"></div>
+  <input type="text" id="searchBar" placeholder="Search assignments...">
+  <select id="sortAssignments">
+    <option value="newest">Newest First</option>
+    <option value="oldest">Oldest First</option>
+    <option value="dueSoon">Due Soonest</option>
+  </select>
+
+  <div class="assignments" id="assignmentsContainer">
+    <p>Select a subject to view assignments.</p>
+  </div>
+
+  <div class="submissions-section">
+    <h3>My Submissions</h3>
+    <div id="mySubmissionsContainer">
+      <p>No submissions yet.</p>
+    </div>
+  </div>
+</div>
+
+<footer>© 2025 Sunrise Public School | Powered by School Management System</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, getDocs, query, orderBy, where, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+  authDomain: "login---signup-6f9a6.firebaseapp.com",
+  projectId: "login---signup-6f9a6",
+  storageBucket: "login---signup-6f9a6.appspot.com",
+  messagingSenderId: "711673462357",
+  appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const subjectsContainer = document.getElementById('subjectsContainer');
+const assignmentsContainer = document.getElementById('assignmentsContainer');
+const searchBar = document.getElementById('searchBar');
+const sortSelect = document.getElementById('sortAssignments');
+const mySubmissionsContainer = document.getElementById('mySubmissionsContainer');
+const studentName = document.getElementById('stu-name').textContent;
+
+let assignmentsData = [];
+
+// ---------------- Load Assignments ---------------- //
+async function loadAssignments() {
+  assignmentsContainer.innerHTML = "<p>Loading assignments...</p>";
+  try {
+    const q = query(collection(db, "assignments"), orderBy("createdAt","desc"));
+    const snapshot = await getDocs(q);
+    if (snapshot.empty) {
+      assignmentsContainer.innerHTML = "<p>No assignments posted yet.</p>";
+      return;
+    }
+
+    assignmentsData = snapshot.docs.map(doc => doc.data());
+    const subjects = [...new Set(assignmentsData.map(a => a.subject))];
+    subjectsContainer.innerHTML = "";
+    subjects.forEach(sub => {
+      const card = document.createElement('div');
+      card.className = 'subject-card';
+      card.textContent = sub;
+      card.addEventListener('click', () => showAssignments(sub, card));
+      subjectsContainer.appendChild(card);
+    });
+
+    if (subjects.length > 0) showAssignments(subjects[0], subjectsContainer.firstChild);
+  } catch (err) {
+    console.error(err);
+    assignmentsContainer.innerHTML = "<p style='color:red;'>Error loading assignments.</p>";
+  }
+}
+
+function sortAssignmentsFn(data) {
+  const sortType = sortSelect.value;
+  if (sortType === "newest") return data.sort((a, b) => b.createdAt - a.createdAt);
+  if (sortType === "oldest") return data.sort((a, b) => a.createdAt - b.createdAt);
+  if (sortType === "dueSoon") return data.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  return data;
+}
+
+// ---------------- Show Assignments ---------------- //
+function showAssignments(subject, cardElement) {
+  document.querySelectorAll('.subject-card').forEach(c => c.classList.remove('active'));
+  if (cardElement) cardElement.classList.add('active');
+
+  const filtered = assignmentsData.filter(a => a.subject === subject);
+  const keyword = searchBar.value.toLowerCase();
+  let finalFiltered = filtered.filter(a =>
+    a.title.toLowerCase().includes(keyword) || a.desc.toLowerCase().includes(keyword)
+  );
+  finalFiltered = sortAssignmentsFn(finalFiltered);
+
+  if (finalFiltered.length === 0) {
+    assignmentsContainer.innerHTML = "<p>No assignments found.</p>";
+    return;
+  }
+
+  const today = new Date().toISOString().split('T')[0];
+  assignmentsContainer.innerHTML = "";
+
+  finalFiltered.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'assignment-card';
+    if (a.dueDate < today) div.classList.add('overdue');
+    else if (a.dueDate === today) div.classList.add('due-today');
+    else div.classList.add('upcoming');
+
+    div.innerHTML = `
+      <h3>${a.title}</h3>
+      <p><strong>Description:</strong> ${a.desc}</p>
+      <p><strong>Due Date:</strong> ${a.dueDate}</p>
+      <a href="${a.fileURL}" target="_blank">📎 Open Assignment Link</a>
+      <textarea class="answer-box" placeholder="Write or paste your answer here..."></textarea>
+      <button class="submit-btn">Submit Assignment</button>
+      <p class="submit-status"></p>
+    `;
+
+    const submitBtn = div.querySelector('.submit-btn');
+    const answerBox = div.querySelector('.answer-box');
+    const statusP = div.querySelector('.submit-status');
+
+    submitBtn.addEventListener('click', async () => {
+      const answerText = answerBox.value.trim();
+      if (!answerText) {
+        statusP.textContent = "Please write your answer before submitting.";
+        return;
+      }
+      submitBtn.disabled = true;
+      statusP.textContent = "Submitting...";
+      try {
+        await addDoc(collection(db, "submissions"), {
+          studentName,
+          assignmentTitle: a.title,
+          subject: a.subject,
+          answerText,
+          submittedAt: serverTimestamp()
+        });
+        statusP.textContent = "✅ Assignment submitted successfully!";
+        answerBox.value = "";
+        loadSubmissions();
+      } catch (err) {
+        console.error(err);
+        statusP.textContent = "❌ Submission failed!";
+      }
+      submitBtn.disabled = false;
+    });
+
+    assignmentsContainer.appendChild(div);
+  });
+}
+
+// ---------------- Load Submissions ---------------- //
+async function loadSubmissions() {
+  mySubmissionsContainer.innerHTML = "<p>Loading submissions...</p>";
+  try {
+    const q = query(
+      collection(db, "submissions"),
+      where("studentName", "==", studentName)
+      // Add this line later after creating Firestore index:
+      // , orderBy("submittedAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+    if (snapshot.empty) {
+      mySubmissionsContainer.innerHTML = "<p>No submissions yet.</p>";
+      return;
+    }
+
+    mySubmissionsContainer.innerHTML = "";
+    snapshot.docs.forEach(doc => {
+      const sub = doc.data();
+      const answerPreview = sub.answerText
+        ? sub.answerText.slice(0, 150) + (sub.answerText.length > 150 ? "..." : "")
+        : "(No text)";
+      const div = document.createElement("div");
+      div.className = "submission-card";
+      div.innerHTML = `
+        <strong>${sub.assignmentTitle}</strong> (${sub.subject})<br>
+        <p><em>${answerPreview}</em></p>
+        <small>Submitted on: ${
+          sub.submittedAt?.toDate
+            ? sub.submittedAt.toDate().toLocaleString()
+            : "N/A"
+        }</small>
+      `;
+      mySubmissionsContainer.appendChild(div);
+    });
+  } catch (err) {
+    console.error("Error loading submissions:", err);
+    mySubmissionsContainer.innerHTML =
+      `<p style="color:red;">Error loading submissions: ${err.message}</p>`;
+  }
+}
+
+searchBar.addEventListener('input', () => {
+  const active = document.querySelector('.subject-card.active')?.textContent;
+  if (active) showAssignments(active);
+});
+sortSelect.addEventListener('change', () => {
+  const active = document.querySelector('.subject-card.active')?.textContent;
+  if (active) showAssignments(active);
+});
+
+loadAssignments();
+loadSubmissions();
+</script>
+</body>
+</html>

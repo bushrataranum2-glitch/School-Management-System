@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ 
+  <title>History Assignments</title>
+  <link rel="stylesheet" href="social.css">
+</head>
+<body>
+
+<header>
+  <h1>Social Assignments</h1>
+  <p>Welcome to your social Assignments Dashboard</p>
+</header>
+
+<main>
+
+  <section class="assignments">
+    <h2>Assignment List</h2>
+
+    <div class="assignment-card">
+      <h3>Assignment 1: Revolt of 1857</h3>
+      <p>Write a brief summary of the Revolt of 1857, including its causes and main leaders.</p>
+      <p><strong>Due Date:</strong> 22 Oct 2025</p>
+    </div>
+
+    <div class="assignment-card">
+      <h3>Assignment 2: Indian Freedom Movement</h3>
+      <p>Explain the role of Mahatma Gandhi in India’s struggle for independence.</p>
+      <p><strong>Due Date:</strong> 28 Oct 2025</p>
+    </div>
+
+    <div class="assignment-card">
+      <h3>Assignment 3: Important Treaties</h3>
+      <p>List and describe any two major treaties signed during British India.</p>
+      <p><strong>Due Date:</strong> 02 Nov 2025</p>
+    </div>
+
+  </section>
+
+  <section class="quiz">
+  <h2>Quick History Quiz</h2>
+  <p>Who was the first Prime Minister of India?</p>
+  <input type="text" placeholder="Your answer here">
+  <button>Submit</button>
+</section>
+
+  <section class="upload">
+    <h2>Submit Your Work</h2>
+    <p>Upload your completed assignment file here:</p>
+    <input type="file" name="upload">
+    <button>Upload</button>
+  </section>
+
+</main>
+
+<footer>
+  <p>Created by <strong>Bushra Taranum</strong> | Class 10 | 2025</p>
+</footer>
+
+<script>
+
+  const quizButton = document.querySelector('.quiz button');
+  const quizInput = document.querySelector('.quiz input');
+  const quizSection = document.querySelector('.quiz');
+
+  quizButton.addEventListener('click', () => {
+    const answer = quizInput.value.trim().toLowerCase();
+    if (answer === "jawaharlal nehru") {
+      quizSection.innerHTML = `
+        <h2>✅ Correct!</h2>
+        <p>The first Prime Minister of India was Jawaharlal Nehru.</p>
+      `;
+    } else if (answer === "") {
+      alert("Please enter an answer before submitting!");
+    } else {
+      quizSection.innerHTML = `
+        <h2>❌ Incorrect!</h2>
+        <p>Correct answer: Jawaharlal Nehru</p>
+      `;
+    }
+  });
+
+
+  
+  const uploadButton = document.querySelector('.upload button');
+  const fileInput = document.querySelector('.upload input');
+  const uploadSection = document.querySelector('.upload');
+
+  uploadButton.addEventListener('click', () => {
+    if (fileInput.files.length === 0) {
+      alert("Please select a file before uploading!");
+    } else {
+      const fileName = fileInput.files[0].name;
+      uploadSection.innerHTML = `
+        <h2>📎 File Uploaded!</h2>
+        <p>Successfully uploaded: <strong>${fileName}</strong></p>
+      `;
+    }
+  });
+</script>
+
+</body>
+</html>

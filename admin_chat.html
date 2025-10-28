@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Chat - WhatsApp Style</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  height: 100vh;
+  display: flex;
+  background: #ece5dd;
+}
+
+/* --- CHAT SECTION --- */
+#adminChatContainer {
+  display: flex;
+  flex: 1;
+  background: #ece5dd;
+  overflow: hidden;
+}
+
+/* Sidebar */
+#adminStudentSidebar {
+  width: 25%;
+  min-width: 200px;
+  max-width: 300px;
+  border-right: 1px solid #ccc;
+  background: #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto; /* Scrollable */
+  transition: transform 0.3s ease;
+  z-index: 100;
+}
+
+#adminStudentSidebar h3 {
+  text-align: center;
+  margin: 0;
+  padding: 15px;
+  background: #075e54;
+  color: white;
+}
+
+.adminStudentItem {
+  padding: 12px 15px;
+  border-bottom: 1px solid #ddd;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.adminStudentItem:hover {
+  background: #e0e0e0;
+}
+
+.activeAdminStudent {
+  background: #d0d0d0 !important;
+}
+
+.adminUnreadBadge {
+  background: #25d366;
+  color: white;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* Chat area */
+#adminChatArea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Header */
+#adminChatHeader {
+  padding: 15px;
+  background: #075e54;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+}
+
+#adminMenuBtn {
+  display: none;
+  font-size: 22px;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+/* Chat box */
+#adminChatBox {
+  flex: 1;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto; /* Scrollable */
+  background: #e5ddd5;
+}
+
+/* Messages */
+.adminMessage {
+  max-width: 70%;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  word-wrap: break-word;
+}
+
+.adminMessage.admin {
+  background-color: #dcf8c6;
+  align-self: flex-end;
+}
+
+.adminMessage.student {
+  background-color: #ffffff;
+  align-self: flex-start;
+}
+
+.adminTimestamp {
+  font-size: 10px;
+  color: gray;
+  align-self: flex-end;
+}
+
+/* Input form */
+#adminMsgForm {
+  display: flex;
+  padding: 10px;
+  gap: 10px;
+  background: #f0f0f0;
+}
+
+#adminMsgInput {
+  flex: 1;
+  padding: 12px 15px;
+  border-radius: 25px;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+#adminMsgSend {
+  padding: 12px 18px;
+  border-radius: 25px;
+  border: none;
+  background: #075e54;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#adminMsgSend:hover {
+  background: #05483e;
+}
+
+/* Scrollbars */
+#adminChatBox::-webkit-scrollbar,
+#adminStudentSidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+#adminChatBox::-webkit-scrollbar-thumb,
+#adminStudentSidebar::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.2);
+  border-radius: 3px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  #adminStudentSidebar {
+    position: absolute;
+    height: 100%;
+    top: 0;
+    left: 0;
+    transform: translateX(-100%);
+    box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+  }
+  #adminStudentSidebar.show {
+    transform: translateX(0);
+  }
+  #adminMenuBtn {
+    display: block;
+  }
+}
+@media (max-width: 500px) {
+  .adminMessage {
+    max-width: 85%;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- CHAT SECTION -->
+<div id="adminChatContainer">
+  <!-- Sidebar -->
+  <div id="adminStudentSidebar">
+    <h3>Students</h3>
+    <div id="adminStudentList"></div>
+  </div>
+
+  <!-- Chat area -->
+  <div id="adminChatArea">
+    <div id="adminChatHeader">
+      <span id="adminMenuBtn">&#9776;</span>
+      <span id="adminHeaderTitle">Select a student</span>
+    </div>
+    <div id="adminChatBox"></div>
+    <form id="adminMsgForm">
+      <input type="text" id="adminMsgInput" placeholder="Type a message..." autocomplete="off">
+      <button type="submit" id="adminMsgSend">Send</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+    authDomain: "login---signup-6f9a6.firebaseapp.com",
+    projectId: "login---signup-6f9a6",
+    storageBucket: "login---signup-6f9a6.firebasestorage.app",
+    messagingSenderId: "711673462357",
+    appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let activeAdminStudent = null;
+const chatBox = document.getElementById("adminChatBox");
+const studentListDiv = document.getElementById("adminStudentList");
+const headerTitle = document.getElementById("adminHeaderTitle");
+const msgForm = document.getElementById("adminMsgForm");
+const msgInput = document.getElementById("adminMsgInput");
+const studentSidebar = document.getElementById("adminStudentSidebar");
+const menuBtn = document.getElementById("adminMenuBtn");
+
+let unreadCounts = {};
+
+// Load students
+db.ref("students").on("value", snapshot => {
+  studentListDiv.innerHTML = "";
+  snapshot.forEach(child => {
+    const div = document.createElement("div");
+    div.classList.add("adminStudentItem");
+    div.textContent = child.key;
+
+    const badge = document.createElement("span");
+    badge.classList.add("adminUnreadBadge");
+    badge.style.display = "none";
+    div.appendChild(badge);
+
+    div.onclick = () => openChat(child.key, div, badge);
+    studentListDiv.appendChild(div);
+
+    if(!unreadCounts[child.key]) unreadCounts[child.key] = 0;
+  });
+});
+
+// Open Chat
+function openChat(student, div, badge) {
+  activeAdminStudent = student;
+  headerTitle.textContent = student;
+  document.querySelectorAll(".adminStudentItem").forEach(el=>el.classList.remove("activeAdminStudent"));
+  div.classList.add("activeAdminStudent");
+
+  unreadCounts[student] = 0;
+  badge.style.display = "none";
+
+  loadChat();
+
+  if(window.innerWidth <= 768){
+    studentSidebar.classList.remove("show");
+  }
+}
+
+// Load chat
+function loadChat() {
+  chatBox.innerHTML = "";
+  if(!activeAdminStudent) return;
+  db.ref("chats/" + activeAdminStudent).off();
+  db.ref("chats/" + activeAdminStudent).on("child_added", snapshot => {
+    const msg = snapshot.val();
+    const div = document.createElement("div");
+    div.classList.add("adminMessage");
+    div.classList.add(msg.user==="Admin" ? "admin" : "student");
+    div.innerHTML = `<div>${msg.text}</div>
+      <span class="adminTimestamp">
+        ${new Date(msg.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} 
+        ${msg.user === "Admin" ? (msg.seen ? "✔✔" : "✔") : ""}
+      </span>`;
+    chatBox.appendChild(div);
+
+    // Auto-scroll to latest message
+    chatBox.scrollTop = chatBox.scrollHeight;
+  });
+}
+
+// Send message
+msgForm.addEventListener("submit", e=>{
+  e.preventDefault();
+  if(!activeAdminStudent) { alert("Select a student first"); return; }
+  const text = msgInput.value.trim();
+  if(text==="") return;
+  db.ref("chats/" + activeAdminStudent).push({
+    user:"Admin",
+    text,
+    timestamp:Date.now(),
+    seen: false
+  });
+  msgInput.value="";
+});
+
+// Toggle sidebar on mobile
+menuBtn.addEventListener("click", ()=>{
+  studentSidebar.classList.toggle("show");
+});
+</script>
+</body>
+</html>

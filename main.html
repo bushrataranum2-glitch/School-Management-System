@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Management System</title>
+<style>
+    /* Reset & basic styles */
+    * { margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif; }
+    body { background:#f5f7fb; color:#1e293b; }
+
+    a { text-decoration:none; color: inherit; }
+
+    /* Hero Section with background image */
+    .hero {
+        background: url('schoo.jpg');
+        color:white;
+        padding:100px 20px;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        text-align:center;
+        flex-direction:column;
+        position: relative;
+    }
+    /* Dark overlay for better text visibility */
+    .hero::before {
+        content:"";
+        position:absolute;
+        top:0; left:0; width:100%; height:100%;
+        background: rgba(0,0,0,0.5);
+        z-index:0;
+    }
+    .hero .heading { position:relative; z-index:1; max-width:900px; }
+    .hero h1 { font-size:36px; margin-bottom:15px; }
+    .hero h2 { font-size:20px; margin-bottom:30px; font-weight:400; }
+
+    .hero .box {
+        display:flex;
+        gap:15px;
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+    .hero .box div {
+        padding:12px 25px;
+        border-radius:8px;
+        cursor:pointer;
+        font-weight:600;
+        transition:0.3s;
+    }
+    .hero .b1 { background:#fff; color:#2563eb; }
+    .hero .b1:hover { background:#e0e7ff; }
+    .hero .b2 { background:#2563eb; color:#fff; border:1px solid #fff; }
+    .hero .b2:hover { background:#1e40af; }
+
+    /* Features Section */
+    .features { padding:60px 20px; max-width:1200px; margin:0 auto; }
+    .features h2 { text-align:center; font-size:30px; margin-bottom:40px; color:#2563eb; }
+    .feature-box { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
+
+    .feature-card {
+        background:white;
+        flex: 1 1 250px;
+        min-width:250px;
+        max-width:300px;
+        padding:25px;
+        border-radius:12px;
+        box-shadow:0 6px 15px rgba(0,0,0,0.1);
+        transition:0.3s;
+        text-align:center;
+    }
+    .feature-card:hover { transform: translateY(-5px); box-shadow:0 8px 20px rgba(0,0,0,0.15); }
+    .feature-card h3 { font-size:20px; margin-bottom:15px; color:#2563eb; }
+    .feature-card p { font-size:15px; color:#334155; }
+
+    .developer { text-align:center; margin-top:50px; font-size:14px; color:#64748b; }
+
+    /* Media Queries */
+    @media(max-width:1024px){
+        .hero h1 { font-size:32px; }
+        .hero h2 { font-size:18px; }
+        .feature-card { flex:1 1 45%; max-width:45%; }
+    }
+
+    @media(max-width:768px){
+        .hero { padding:80px 15px; }
+        .hero h1 { font-size:28px; }
+        .hero h2 { font-size:16px; }
+        .feature-card { flex:1 1 100%; max-width:100%; }
+        .hero .box { flex-direction:column; gap:10px; }
+    }
+
+    @media(max-width:480px){
+        .hero { padding:60px 10px; }
+        .hero h1 { font-size:24px; }
+        .hero h2 { font-size:14px; }
+        .feature-card h3 { font-size:18px; }
+        .feature-card p { font-size:14px; }
+    }
+</style>
+</head>
+<body>
+
+<section class="hero">
+    <div class="heading">
+        <h1>THE SCHOOL MANAGEMENT SYSTEM</h1>
+        <h2>Transform the way schools work, because education deserves efficiency</h2>
+        <div class="box">
+            <div class="b1"><a href="contact.html">Contact Us</a> </div>
+            <div class="b2"><a href="emai.html">Email Us</a></div>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <h2>Our Features</h2>
+    <div class="feature-box">
+        <div class="feature-card">
+            <h3><a href="dashboard.html">Dashboard</a></h3>
+            <p>Access all school data in one place with ease.</p>
+        </div>
+        <div class="feature-card">
+            <h3><a href="timetable.html">Timetable</a></h3>
+            <p>View daily and weekly class schedules.</p>
+        </div>
+        <div class="feature-card">
+            <h3><a href="assignments.html">Assignments</a></h3>
+            <p>Check, upload, and manage your assignments.</p>
+        </div>
+        <div class="feature-card">
+            <h3><a href="results.html">Results</a></h3>
+            <p>Track your academic performance anytime.</p>
+        </div>
+        <div class="feature-card">
+            <h3><a href="announcements.html">Announcements</a></h3>
+            <p>Stay updated with the latest school news.</p>
+        </div>
+        <div class="feature-card">
+            <h3><a href="notes.html">Notes</a></h3>
+            <p>Access class notes, study materials, and resources.</p>
+        </div>
+        <div class="feature-card">
+            <h3><a href="studentattendance.html">Attendance</a></h3>
+            <p>Check your daily and monthly attendance records.</p>
+        </div>
+    </div>
+
+    <p class="developer">Developed by <b>Bushra</b></p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+
+.syllabus-box {
+  background: #fff;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.syllabus-box h2 {
+  margin-top: 0;
+  color: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+
+.math h2 {
+  background-color: #2196f3; 
+}
+
+.science h2 {
+  background-color: #4caf50; 
+}
+
+.social h2 {
+  background-color: #ff9800; 
+}
+
+.english h2 {
+  background-color: #9c27b0; 
+
+}
+.syllabus-box ul {
+  list-style-type: none;
+  padding-left: 0;
+  margin-top: 15px;
+}
+
+.syllabus-box ul li {
+  background-color: #f5f5f5;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 8px;
+  border-left: 5px solid #ccc;
+  transition: 0.3s ease;
+}
+
+.syllabus-box ul li:hover {
+  background-color: #e0f7fa;
+  transform: translateX(5px);
+  border-left-color: #2196f3;
+}
+
+h1 {
+  text-align: center;
+  color: #1565c0;
+  margin-bottom: 30px;
+}
+
+.hindi h2 {
+  background-color: #f44336;
+}
+

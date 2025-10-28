@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Management</title>
+  <link rel="stylesheet" href="classmanagement.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Class Management</h1>
+
+   
+    <section class="card">
+      <h2>Students List</h2>
+      <input type="text" placeholder="Search student..." class="search">
+      <ul class="student-list">
+        <li>Bibhahsh Yadav(Roll 01) - bibhahsh.yadav@cmr.edu.in.</li>
+        <li>Chiran Rawat (Roll 02) - chiran.rawat@cmr.edu.in/li>
+        <li>Chetan (Roll 03) - chetan.rakhaya@cmr.edu.in</li>
+      </ul>
+    </section>
+
+   
+    <section class="card">
+      <h2>Add Student</h2>
+      <form class="form" id="add-student-form">
+        <input type="text" placeholder="Name" required id="student-name">
+        <input type="text" placeholder="Roll Number" required id="student-roll">
+        <input type="email" placeholder="Email" required id="student-email">
+        <button type="submit">Add Student</button>
+      </form>
+      <p class="message" id="student-message"></p>
+    </section>
+
+    
+    <section class="card">
+      <h2>Assign Homework</h2>
+      <form class="form" id="homework-form">
+        <input type="text" placeholder="Homework Title" required id="hw-title">
+        <textarea placeholder="Homework Description" required id="hw-desc"></textarea>
+        <input type="date" required id="hw-date">
+        <input type="file" id="hw-file">
+        <button type="submit">Assign Homework</button>
+      </form>
+      <p class="message" id="homework-message"></p>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

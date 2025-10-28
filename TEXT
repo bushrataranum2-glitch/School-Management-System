@@ -1,0 +1,43 @@
+// LOGIN - SIGNUP
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+    authDomain: "login---signup-6f9a6.firebaseapp.com",
+    projectId: "login---signup-6f9a6",
+    storageBucket: "login---signup-6f9a6.firebasestorage.app",
+    messagingSenderId: "711673462357",
+    appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+</script>
+
+
+// DATA FOR STUDENT AND ADMIN
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyA2z2TRdtqXJreWUm85FVoF_yvwOtA1__E",
+    authDomain: "data-for-admin-and-student.firebaseapp.com",
+    projectId: "data-for-admin-and-student",
+    storageBucket: "data-for-admin-and-student.firebasestorage.app",
+    messagingSenderId: "259758201183",
+    appId: "1:259758201183:web:04c6fdff2652c9fdcd7eea"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+</script>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Announcements</title>
+<style>
+  body {
+    font-family: Poppins, sans-serif;
+    margin: 0;
+    background: #f5f7fb;
+    color: #1e293b;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  h1 {
+    text-align: center;
+    color: #2563eb;
+    margin-bottom: 20px;
+  }
+
+  .announcement-form,
+  .announcement-list {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+  }
+
+  .announcement-form h2,
+  .announcement-list h2 {
+    color: #2563eb;
+    margin-bottom: 15px;
+  }
+
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .btn {
+    background: #2563eb;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .btn:hover {
+    background: #1e40af;
+  }
+
+  .success-message {
+    display: none;
+    margin-top: 10px;
+    color: green;
+    font-weight: 600;
+  }
+
+  .announcement-card {
+    background: #f9fafc;
+    border-left: 6px solid #2563eb;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+
+  .announcement-card h3 {
+    margin: 0 0 5px 0;
+    color: #2563eb;
+  }
+
+  .announcement-card p {
+    margin: 0 0 10px 0;
+    color: #555;
+  }
+
+  .announcement-card .date {
+    font-size: 0.85em;
+    color: #888;
+  }
+
+  @media(max-width:700px){
+    main { padding: 15px; }
+    .announcement-card { padding: 12px; }
+    .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <h1>Announcements</h1>
+
+  <div class="announcement-form">
+    <h2>Post New Announcement</h2>
+    <form id="announcementForm">
+      <div class="form-group">
+        <label for="title">Title:</label>
+        <input type="text" id="title" placeholder="Enter announcement title" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description:</label>
+        <textarea id="description" rows="4" placeholder="Write announcement details..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="date">Date:</label>
+        <input type="date" id="date" required>
+      </div>
+
+      <button type="submit" class="btn">Post Announcement</button>
+    </form>
+    <p id="message" class="success-message"></p>
+  </div>
+
+  <div class="announcement-list">
+    <h2>Recent Announcements</h2>
+    <div id="recent-announcements"></div>
+  </div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+    authDomain: "login---signup-6f9a6.firebaseapp.com",
+    projectId: "login---signup-6f9a6",
+    storageBucket: "login---signup-6f9a6.firebasestorage.app",
+    messagingSenderId: "711673462357",
+    appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const form = document.getElementById('announcementForm');
+  const message = document.getElementById('message');
+  const recentContainer = document.getElementById('recent-announcements');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('title').value;
+    const description = document.getElementById('description').value;
+    const date = document.getElementById('date').value;
+
+    try {
+      await addDoc(collection(db, "announcements"), {
+        title,
+        description,
+        date,
+        timestamp: serverTimestamp()
+      });
+      message.textContent = "✅ Announcement posted successfully!";
+      message.style.display = "block";
+      form.reset();
+      loadAnnouncements();
+    } catch (error) {
+      message.textContent = "❌ Error posting announcement: " + error.message;
+    }
+  });
+
+  async function loadAnnouncements() {
+    recentContainer.innerHTML = "";
+    const q = query(collection(db, "announcements"), orderBy("timestamp", "desc"));
+    const querySnapshot = await getDocs(q);
+
+    querySnapshot.forEach((doc) => {
+      const data = doc.data();
+      const card = document.createElement("div");
+      card.classList.add("announcement-card");
+      card.innerHTML = `
+        <h3>${data.title}</h3>
+        <p>${data.description}</p>
+        <span class="date">Date: ${data.date}</span>
+      `;
+      recentContainer.appendChild(card);
+    });
+  }
+
+  loadAnnouncements();
+</script>
+
+</body>
+</html>

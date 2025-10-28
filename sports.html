@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <title>Sports Assignments</title>
+  <link rel="stylesheet" href="sports.css">
+</head>
+<body>
+
+<header>
+  <h1>Sports Assignments</h1>
+  <p>Welcome to your Sports Assignments Dashboard</p>
+</header>
+
+<main>
+
+   
+  <section class="assignments">
+    <h2>Assignment List</h2>
+
+    <div class="assignment-card">
+      <h3>Assignment 1: Famous Sports Personalities</h3>
+      <p>Write a short note on your favorite sports personality and their achievements.</p>
+      <p><strong>Due Date:</strong> 22 Oct 2025</p>
+    </div>
+
+    <div class="assignment-card">
+      <h3>Assignment 2: Olympic Games</h3>
+      <p>List 5 sports included in the Olympic Games and the countries that won gold medals recently.</p>
+      <p><strong>Due Date:</strong> 28 Oct 2025</p>
+    </div>
+
+    <div class="assignment-card">
+      <h3>Assignment 3: Rules of Football</h3>
+      <p>Explain the basic rules of football in 5–6 lines.</p>
+      <p><strong>Due Date:</strong> 02 Nov 2025</p>
+    </div>
+
+  </section>
+
+  <section class="quiz">
+    <h2>Quick Sports Quiz</h2>
+    <p>Which sport is known as the ‘King of Sports’?</p>
+    <input type="text" placeholder="Your answer here">
+    <button>Submit</button>
+  </section>
+
+ 
+  <section class="upload">
+    <h2>Submit Your Work</h2>
+    <p>Upload your completed assignment file here:</p>
+    <input type="file" name="upload">
+    <button>Upload</button>
+  </section>
+
+</main>
+
+<footer>
+  <p>Created by <strong>Bushra Taranum</strong> | Class 10 | 2025</p>
+</footer>
+
+<script>
+
+  const quizButton = document.querySelector('.quiz button');
+  const quizInput = document.querySelector('.quiz input');
+  const quizSection = document.querySelector('.quiz');
+
+  quizButton.addEventListener('click', () => {
+    const answer = quizInput.value.trim().toLowerCase();
+    if (answer === "football") {
+      quizSection.innerHTML = `
+        <h2>✅ Correct!</h2>
+        <p>The sport known as the ‘King of Sports’ is Football.</p>
+      `;
+    } else if (answer === "") {
+      alert("Please enter an answer before submitting!");
+    } else {
+      quizSection.innerHTML = `
+        <h2>❌ Incorrect!</h2>
+        <p>Correct answer: Football</p>
+      `;
+    }
+  });
+
+  
+  const uploadButton = document.querySelector('.upload button');
+  const fileInput = document.querySelector('.upload input');
+  const uploadSection = document.querySelector('.upload');
+
+  uploadButton.addEventListener('click', () => {
+    if (fileInput.files.length === 0) {
+      alert("Please select a file before uploading!");
+    } else {
+      const fileName = fileInput.files[0].name;
+      uploadSection.innerHTML = `
+        <h2>📎 File Uploaded!</h2>
+        <p>Successfully uploaded: <strong>${fileName}</strong></p>
+      `;
+    }
+  });
+</script>
+
+</body>
+</html>

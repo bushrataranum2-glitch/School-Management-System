@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Timetable</title>
+<style>
+  body {
+    font-family: Poppins, sans-serif;
+    margin: 0;
+    background: #f5f7fb;
+    color: #1e293b;
+  }
+
+  header {
+    background: #2563eb;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  header h1 { margin: 0; font-size: 1.3em; }
+  header p { margin: 5px 0 0 0; font-size: 0.9em; }
+
+  .container {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+
+  h2 { text-align: center; color: #2563eb; margin-bottom: 15px; }
+
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 700px; /* allows horizontal scroll on mobile */
+  }
+
+  th, td {
+    border: 1px solid #e2e8f0;
+    padding: 10px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  th { background: #2563eb; color: white; }
+  td.break { background: #f0f0f0; font-weight: bold; }
+  td.maths { background: #ffd6d6; }
+  td.english { background: #d6f0ff; }
+  td.science { background: #d6ffd6; }
+  td.hindi { background: #fff3d6; }
+  td.social { background: #e6d6ff; }
+  td.computer { background: #ffe6f0; }
+  td.sports, td.games, td.arts, td.drawing { background: #f0ffe6; }
+
+  tr:hover td { transform: scale(1.02); transition: 0.2s; }
+
+  .btn {
+    margin: 10px 0;
+    padding: 8px 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .btn:hover { background: #1e40af; }
+
+  @media(max-width:900px){
+    header { flex-direction: column; text-align: center; }
+    header h1 { font-size: 1.2em; }
+    header p { font-size: 0.85em; }
+  }
+
+  @media(max-width:600px){
+    table { min-width: 600px; }
+    th, td { padding: 8px; font-size: 12px; }
+    h2 { font-size: 1.1em; }
+  }
+
+  @media(max-width:400px){
+    table { min-width: 400px; }
+    th, td { padding: 6px; font-size: 11px; }
+    h2 { font-size: 1em; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sunrise Public School</h1>
+  <p>Student Dashboard - Weekly Timetable</p>
+</header>
+
+<div class="container">
+  <h2>Weekly Timetable</h2>
+  <button class="btn" onclick="downloadTimetable()">Download as CSV</button>
+  <div class="table-wrapper">
+    <table id="timetable">
+      <thead>
+        <tr>
+          <th>Day</th>
+          <th>Period 1</th>
+          <th>Period 2</th>
+          <th>Period 3</th>
+          <th>Period 4</th>
+          <th>Period 5</th>
+          <th>Period 6</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="7">Loading timetable...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+  authDomain: "login---signup-6f9a6.firebaseapp.com",
+  projectId: "login---signup-6f9a6",
+  storageBucket: "login---signup-6f9a6.firebasestorage.app",
+  messagingSenderId: "711673462357",
+  appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const tableBody = document.querySelector("#timetable tbody");
+
+function colorCell(period){
+  const text = period.toLowerCase();
+  if(text === "break") return 'break';
+  if(text.includes("math")) return 'maths';
+  if(text.includes("english")) return 'english';
+  if(text.includes("science")) return 'science';
+  if(text.includes("hindi")) return 'hindi';
+  if(text.includes("social")) return 'social';
+  if(text.includes("computer")) return 'computer';
+  if(text.includes("sports") || text.includes("games") || text.includes("arts") || text.includes("drawing")) return 'sports';
+  return '';
+}
+
+async function loadTimetable(){
+  try{
+    const docSnap = await getDoc(doc(db, "timetable", "weekly"));
+    if(docSnap.exists()){
+      const data = docSnap.data();
+      tableBody.innerHTML = "";
+      const daysOrder = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+      daysOrder.forEach(day => {
+        if(data[day]){
+          const row = document.createElement("tr");
+          row.innerHTML = `<td>${day}</td>` + data[day].map(period=>`<td class="${colorCell(period)}">${period}</td>`).join("");
+          tableBody.appendChild(row);
+        }
+      });
+    } else{
+      tableBody.innerHTML = "<tr><td colspan='7'>No timetable available.</td></tr>";
+    }
+  }catch(err){
+    console.error(err);
+    tableBody.innerHTML = "<tr><td colspan='7' style='color:red'>Error loading timetable.</td></tr>";
+  }
+}
+
+loadTimetable();
+
+// CSV download
+function downloadTimetable(){
+  let csv = 'Day,Period 1,Period 2,Period 3,Period 4,Period 5,Period 6\n';
+  document.querySelectorAll('#timetable tbody tr').forEach(row => {
+    const rowData = Array.from(row.cells).map(cell => `"${cell.textContent}"`).join(',');
+    csv += rowData + '\n';
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'timetable.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>

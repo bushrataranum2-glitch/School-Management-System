@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Attendance</title>
+<style>
+body { font-family:Poppins,sans-serif; margin:0; background:#f5f7fb; color:#1e293b; }
+header { background:#2563eb; color:white; padding:15px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; }
+header h1 { margin:0; }
+header p { margin:0; font-size:14px; }
+.container { max-width:1000px; margin:20px auto; padding:0 15px; box-sizing:border-box; }
+label { display:block; margin:10px 0 5px; font-weight:bold; }
+select,input,button { padding:10px; border-radius:6px; border:1px solid #d1d5db; font-size:16px; margin-bottom:10px; width:100%; box-sizing:border-box; }
+button { background:#2563eb; color:white; border:none; cursor:pointer; }
+button:hover { background:#1e40af; }
+.table-container { overflow-x:auto; margin-top:15px; }
+table { width:100%; border-collapse:collapse; min-width:600px; }
+th,td { padding:12px; border:1px solid #e2e8f0; text-align:center; }
+th { background:#2563eb; color:white; }
+.actions button { margin:2px; padding:5px 8px; font-size:12px; }
+#message { font-weight:bold; margin-top:10px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sunrise Public School</h1>
+  <p>Teacher Panel - Attendance Management</p>
+</header>
+
+<div class="container">
+  <label for="subjectSelect">Select Subject:</label>
+  <select id="subjectSelect">
+    <option value="">--Select Subject--</option>
+    <option>English</option>
+    <option>Mathematics</option>
+    <option>Chemistry</option>
+    <option>Biology</option>
+    <option>Physics</option>
+    <option>Social</option>
+    <option>Hindi</option>
+    <option>Computer</option>
+    <option>General Knowledge</option>
+  </select>
+
+  <div class="table-container" id="studentListContainer"></div>
+  <button id="markAttendanceBtn">Submit Attendance</button>
+  <p id="message"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+  authDomain: "login---signup-6f9a6.firebaseapp.com",
+  projectId: "login---signup-6f9a6",
+  storageBucket: "login---signup-6f9a6.appspot.com",
+  messagingSenderId: "711673462357",
+  appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let students = [];
+
+const subjectSelect = document.getElementById("subjectSelect");
+const studentListContainer = document.getElementById("studentListContainer");
+const markBtn = document.getElementById("markAttendanceBtn");
+const message = document.getElementById("message");
+
+// Fetch students from Firestore
+async function loadStudents() {
+  students = [];
+  const snap = await getDocs(collection(db,"students"));
+  snap.forEach(doc => {
+    const data = doc.data();
+    students.push({
+      name: data.name,
+      roll: data.roll || "",
+      email: data.email
+    });
+  });
+  renderStudents();
+}
+
+// Render student table
+function renderStudents() {
+  if(!subjectSelect.value){
+    studentListContainer.innerHTML="<p>Please select a subject first.</p>"; return;
+  }
+  let html = `<table><thead><tr><th>Name</th><th>Roll</th><th>Email</th><th>Present</th></tr></thead><tbody>`;
+  students.forEach((s,i)=>{
+    html += `<tr>
+      <td contenteditable="true" data-index="${i}" class="nameCell">${s.name}</td>
+      <td contenteditable="true" data-index="${i}" class="rollCell">${s.roll}</td>
+      <td contenteditable="true" data-index="${i}" class="emailCell">${s.email}</td>
+      <td><input type="checkbox" class="attendance-check" data-index="${i}"></td>
+    </tr>`;
+  });
+  html += "</tbody></table>";
+  studentListContainer.innerHTML = html;
+}
+
+// Re-render table when subject changes
+subjectSelect.addEventListener("change", renderStudents);
+
+// Submit attendance
+markBtn.addEventListener("click", async ()=>{
+  const subject = subjectSelect.value;
+  if(!subject){ message.style.color="red"; message.textContent="Select a subject!"; return; }
+  const attendanceData = students.map((s,i)=>({
+    roll:s.roll,
+    name:s.name,
+    email:s.email,
+    subject:subject,
+    present: document.querySelector(`.attendance-check[data-index='${i}']`).checked,
+    date: new Date().toLocaleDateString(),
+    timestamp: new Date()
+  }));
+  try{
+    for(let data of attendanceData){
+      await addDoc(collection(db,"attendance"), data);
+    }
+    message.style.color="green"; message.textContent="Attendance marked successfully!";
+  }catch(err){ console.error(err); message.style.color="red"; message.textContent="Error marking attendance!"; }
+});
+
+// Load students on page load
+loadStudents();
+</script>
+</body>
+</html>

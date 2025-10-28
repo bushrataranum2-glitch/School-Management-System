@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard</title>
+<link rel="stylesheet" href="dashboard.css">
+<style>
+/* Optional: profile photo sizes for sidebar & header */
+.profile img { width: 90px; height: 90px; border-radius: 50%; border: 3px solid #0b3d91; object-fit: cover; }
+.header-profile img { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; margin-right: 20px; }
+</style>
+</head>
+<body>
+
+<header class="top-nav">
+  <div class="logo">
+    <img src="logo.jpg" alt="School Logo">
+    <h2>Sunrise Public School</h2>
+  </div>
+  <div class="header-profile">
+    <img id="headerPhoto" src="default-avatar.png" alt="Profile Photo">
+  </div>
+  <div class="hamburger" id="hamburger">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+</header>
+
+<div class="main-container">
+  <aside class="sidebar" id="sidebar">
+    <div class="profile" id="profileSidebar">
+      <img id="sidebarPhoto" src="default-avatar.png" alt="Student Photo">
+      <h3 id="sidebarName">Student Name</h3>
+    </div>
+
+    <ul class="menu">
+      <a href="dashboard.html"><li class="active">Dashboard</li></a>
+      <a href="studentprofile.html"><li>Profile</li></a>
+      <a href="syllabus.html"><li>Syllabus</li></a>
+      <a href="calender.html"><li>Calendar</li></a>
+      <a href="timetable.html"><li>Time Table</li></a>
+      <a href="https://library-management-system-se.netlify.app/student2"><li>Library</li></a>
+      <a href="studentattendence.html"><li>Attendance</li></a>
+      <a href="notes.html"><li>Notes</li></a>
+      <a href="results.html"><li>Result</li></a>
+      <a href="student_chat.html"><li>Chat</li></a>
+    </ul>
+  </aside>
+
+  <section class="dashboard-content">
+    <div class="cards">
+      <div class="card red">
+        <h2 id="announcementsCount">0</h2>
+        <a href="announcements.html">Announcements</a>
+      </div>
+      <div class="card gold">
+        <h2 id="attendancePercent">0%</h2>
+        <a href="studentattendence.html">Attendance</a>
+      </div>
+      <div class="card purple">
+        <h2>📅</h2>
+        <a href="calender.html">Calendar</a>
+      </div>
+      <div class="card blue">
+        <h2 id="assignmentsCount">0</h2>
+        <a href="assignments.html">Assignments</a>
+      </div>
+    </div>
+
+    <div class="today-schedule">
+      <h3>Today’s Schedule</h3>
+      <div id="todaySchedule">Loading...</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const hamburger = document.getElementById('hamburger');
+const sidebar = document.getElementById('sidebar');
+hamburger.addEventListener('click', () => { sidebar.classList.toggle('active'); });
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+  authDomain: "login---signup-6f9a6.firebaseapp.com",
+  projectId: "login---signup-6f9a6",
+  storageBucket: "login---signup-6f9a6.appspot.com",
+  messagingSenderId: "711673462357",
+  appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const sidebarName = document.getElementById('sidebarName');
+const sidebarPhoto = document.getElementById('sidebarPhoto');
+const headerPhoto = document.getElementById('headerPhoto');
+const announcementsCount = document.getElementById('announcementsCount');
+const assignmentsCount = document.getElementById('assignmentsCount');
+const attendancePercent = document.getElementById('attendancePercent');
+const todayScheduleDiv = document.getElementById('todaySchedule');
+
+onAuthStateChanged(auth, async (user) => {
+  if(!user) { sidebarName.textContent = "Please log in"; return; }
+
+  const email = user.email;
+
+  // Load profile
+  const q = query(collection(db,"students"), where("email","==",email));
+  const snap = await getDocs(q);
+  if(!snap.empty){
+    const data = snap.docs[0].data();
+    sidebarName.textContent = data.name || "Student";
+    const photoURL = data.photo || "default-avatar.png";
+    sidebarPhoto.src = photoURL;
+    headerPhoto.src = photoURL;
+  }
+
+  // Load counts
+  const announcementSnap = await getDocs(collection(db,"announcements"));
+  announcementsCount.textContent = announcementSnap.size;
+
+  const assignmentSnap = await getDocs(collection(db,"assignments"));
+  assignmentsCount.textContent = assignmentSnap.size;
+
+  const attendanceSnap = await getDocs(query(collection(db,"attendance"), where("email","==",email)));
+  if(attendanceSnap.empty){ attendancePercent.textContent="0%"; }
+  else{
+    let present=0,total=0;
+    attendanceSnap.forEach(doc=>{
+      const d = doc.data();
+      total++;
+      if(d.present===true || d.status==="present") present++;
+    });
+    attendancePercent.textContent = Math.round((present/total)*100) + "%";
+  }
+
+  // Load today's schedule
+  const docSnap = await getDoc(doc(db,'timetable','weekly'));
+  if(docSnap.exists()){
+    const data = docSnap.data();
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const todayName = days[new Date().getDay()];
+    if(data[todayName]){
+      const periods = data[todayName];
+      todayScheduleDiv.innerHTML = '<ul style="list-style:none;padding:0;">' + 
+        periods.map((p,i)=>`<li style="margin-bottom:6px;">Period ${i+1}: <strong>${p}</strong></li>`).join('') + '</ul>';
+    } else todayScheduleDiv.innerHTML="<p>No classes today.</p>";
+  } else todayScheduleDiv.innerHTML="<p>No timetable available.</p>";
+});
+</script>
+
+</body>
+</html>

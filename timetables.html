@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Timetable</title>
+<style>
+  body { font-family: Poppins, sans-serif; margin:0; background:#f5f7fb; color:#1e293b; }
+  main { max-width:950px; margin:20px auto; padding:20px; box-sizing:border-box; }
+  h1 { text-align:center; color:#2563eb; margin-bottom:20px; }
+  table { width:100%; border-collapse:collapse; margin-top:15px; }
+  th, td { border:1px solid #e2e8f0; padding:10px; text-align:center; min-width:80px; }
+  th { background:#2563eb; color:white; }
+  td[contenteditable="true"] { background:#fefefe; }
+  td.break { background:#f0f0f0; font-weight:bold; color:#333; }
+  td.maths { background:#ffd6d6; }
+  td.english { background:#d6f0ff; }
+  td.science { background:#d6ffd6; }
+  td.hindi { background:#fff3d6; }
+  td.social { background:#e6d6ff; }
+  td.computer { background:#ffe6f0; }
+  td.sports, td.games, td.arts, td.drawing { background:#f0ffe6; }
+  button { margin-top:15px; padding:10px 15px; background:#2563eb; color:white; border:none; border-radius:5px; cursor:pointer; display:inline-block; }
+  button:hover { background:#1e40af; }
+  #message { font-weight:bold; margin-top:10px; text-align:center; }
+  .btn-group { text-align:center; margin-bottom:10px; }
+  @media(max-width:800px){ table, th, td { font-size:12px; padding:6px; } }
+</style>
+</head>
+<body>
+
+<main>
+  <h1>Edit Weekly Timetable</h1>
+
+
+
+  <table id="timetable">
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>Period 1</th>
+        <th>Period 2</th>
+        <th>Period 3</th>
+        <th>Period 4</th>
+        <th>Period 5</th>
+        <th>Period 6</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Monday</td><td contenteditable="true">Maths</td><td contenteditable="true">English</td><td contenteditable="true">Science</td><td contenteditable="true">Break</td><td contenteditable="true">Computer</td><td contenteditable="true">Sports</td></tr>
+      <tr><td>Tuesday</td><td contenteditable="true">Science</td><td contenteditable="true">Hindi</td><td contenteditable="true">Social</td><td contenteditable="true">Break</td><td contenteditable="true">Maths</td><td contenteditable="true">Arts</td></tr>
+      <tr><td>Wednesday</td><td contenteditable="true">English</td><td contenteditable="true">Maths</td><td contenteditable="true">Computer</td><td contenteditable="true">Break</td><td contenteditable="true">Science</td><td contenteditable="true">Games</td></tr>
+      <tr><td>Thursday</td><td contenteditable="true">Hindi</td><td contenteditable="true">Social</td><td contenteditable="true">Maths</td><td contenteditable="true">Break</td><td contenteditable="true">English</td><td contenteditable="true">Drawing</td></tr>
+      <tr><td>Friday</td><td contenteditable="true">Science</td><td contenteditable="true">Maths</td><td contenteditable="true">Computer</td><td contenteditable="true">Break</td><td contenteditable="true">Social</td><td contenteditable="true">Sports</td></tr>
+      <tr><td>Saturday</td><td contenteditable="true">English</td><td contenteditable="true">Maths</td><td contenteditable="true">Science</td><td contenteditable="true">Break</td><td contenteditable="true">Computer</td><td contenteditable="true">Arts</td></tr>
+    </tbody>
+  </table>
+  <p id="message"></p>
+
+    <div class="btn-group">
+    <button id="saveBtn">Save Timetable</button>
+    <button id="resetBtn">Reset Timetable</button>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+  authDomain: "login---signup-6f9a6.firebaseapp.com",
+  projectId: "login---signup-6f9a6",
+  storageBucket: "login---signup-6f9a6.firebasestorage.app",
+  messagingSenderId: "711673462357",
+  appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const saveBtn = document.getElementById("saveBtn");
+const resetBtn = document.getElementById("resetBtn");
+const message = document.getElementById("message");
+const table = document.getElementById("timetable");
+
+function highlightSubjects() {
+  Array.from(table.rows).slice(1).forEach(row => {
+    Array.from(row.cells).slice(1).forEach(cell => {
+      cell.className = "";
+      const text = cell.textContent.toLowerCase();
+      if(text === "break") cell.classList.add("break");
+      else if(text.includes("math")) cell.classList.add("maths");
+      else if(text.includes("english")) cell.classList.add("english");
+      else if(text.includes("science")) cell.classList.add("science");
+      else if(text.includes("hindi")) cell.classList.add("hindi");
+      else if(text.includes("social")) cell.classList.add("social");
+      else if(text.includes("computer")) cell.classList.add("computer");
+      else if(text.includes("sports") || text.includes("games") || text.includes("arts") || text.includes("drawing")) cell.classList.add("sports");
+    });
+  });
+}
+
+highlightSubjects();
+
+// Save to Firebase
+saveBtn.addEventListener("click", async () => {
+  const timetableData = {};
+  Array.from(table.rows).slice(1).forEach(row=>{
+    const day = row.cells[0].textContent;
+    timetableData[day] = [];
+    for(let i=1;i<row.cells.length;i++){
+      timetableData[day].push(row.cells[i].textContent);
+    }
+  });
+
+  try{
+    await setDoc(doc(db, "timetable", "weekly"), timetableData);
+    message.style.color = "green";
+    message.textContent = "Timetable saved successfully!";
+    highlightSubjects();
+  }catch(err){
+    console.error(err);
+    message.style.color = "red";
+    message.textContent = "Error saving timetable!";
+  }
+});
+
+// Reset table
+resetBtn.addEventListener("click", ()=>{
+  Array.from(table.rows).slice(1).forEach(row=>{
+    Array.from(row.cells).slice(1).forEach(cell=>{
+      cell.textContent = "";
+    });
+  });
+  highlightSubjects();
+  message.textContent = "Timetable cleared. Fill and save.";
+});
+</script>
+
+</body>
+</html>

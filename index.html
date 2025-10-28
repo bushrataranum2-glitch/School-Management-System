@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase Login & Signup</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      width: 350px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    h1 { color: #0984e3; margin-bottom: 15px; }
+    .form-box { position: relative; }
+    .form { display: none; flex-direction: column; gap: 10px; }
+    .form.active { display: flex; }
+    input, select { padding: 10px; border: 1px solid #ddd; border-radius: 5px; outline: none; }
+    button { background: #0984e3; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #74b9ff; }
+    a { color: #0984e3; cursor: pointer; }
+    #message { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Firebase Auth</h1>
+
+    <div class="form-box">
+      <!-- Signup Form -->
+      <div id="signup-form" class="form active">
+        <h2>Sign Up</h2>
+        <input type="text" id="signup-name" placeholder="Full Name" required>
+        <input type="email" id="signup-email" placeholder="Email" required>
+        <input type="password" id="signup-password" placeholder="Password" required>
+        <select id="signup-role">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+        </select>
+        <button id="signup-btn">Sign Up</button>
+        <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form" class="form">
+        <h2>Login</h2>
+        <input type="email" id="login-email" placeholder="Email" required>
+        <input type="password" id="login-password" placeholder="Password" required>
+        <select id="login-role">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+        </select>
+        <input type="password" id="teacher-password" placeholder="Teacher Default Password" style="display:none;">
+        <button id="login-btn">Login</button>
+        <p>Don’t have an account? <a href="#" id="show-signup">Sign Up</a></p>
+      </div>
+    </div>
+
+    <p id="message"></p>
+  </div>
+
+  <!-- Firebase Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import { 
+      getAuth, 
+      createUserWithEmailAndPassword, 
+      signInWithEmailAndPassword,
+      setPersistence,
+      browserSessionPersistence,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+      authDomain: "login---signup-6f9a6.firebaseapp.com",
+      projectId: "login---signup-6f9a6",
+      storageBucket: "login---signup-6f9a6.firebasestorage.app",
+      messagingSenderId: "711673462357",
+      appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    setPersistence(auth, browserSessionPersistence);
+
+    const signupForm = document.getElementById('signup-form');
+    const loginForm = document.getElementById('login-form');
+    const showLogin = document.getElementById('show-login');
+    const showSignup = document.getElementById('show-signup');
+    const message = document.getElementById('message');
+    const loginRole = document.getElementById('login-role');
+    const teacherPasswordInput = document.getElementById('teacher-password');
+
+    showLogin.addEventListener('click', () => {
+      signupForm.classList.remove('active');
+      loginForm.classList.add('active');
+      message.textContent = '';
+    });
+
+    showSignup.addEventListener('click', () => {
+      loginForm.classList.remove('active');
+      signupForm.classList.add('active');
+      message.textContent = '';
+    });
+
+    // Show teacher password field if teacher is selected
+    loginRole.addEventListener('change', () => {
+      teacherPasswordInput.style.display = loginRole.value === 'teacher' ? 'block' : 'none';
+    });
+
+    // Signup
+    document.getElementById('signup-btn').addEventListener('click', async () => {
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value;
+      const password = document.getElementById('signup-password').value;
+      const role = document.getElementById('signup-role').value;
+
+      if (!name) { message.textContent = "⚠️ Please enter your full name."; message.style.color="red"; return; }
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        await updateProfile(user, { displayName: name });
+
+        // Save role in localStorage (optional)
+        localStorage.setItem('role', role);
+
+        message.textContent = "Signup successful! Please log in.";
+        message.style.color = "green";
+        signupForm.classList.remove('active');
+        loginForm.classList.add('active');
+      } catch (error) {
+        message.textContent = error.message;
+        message.style.color = "red";
+      }
+    });
+
+    // Login
+    document.getElementById('login-btn').addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const role = document.getElementById('login-role').value;
+      const teacherPassword = document.getElementById('teacher-password').value;
+
+      if (role === 'teacher' && teacherPassword !== 'teacher123') { // default teacher password
+        message.textContent = "⚠️ Incorrect teacher default password!";
+        message.style.color = "red";
+        return;
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        message.textContent = "Login successful! Redirecting...";
+        message.style.color = "green";
+
+        setTimeout(() => {
+          if(role === 'teacher'){
+            window.location.href = "teacherdashboard.html";
+          } else {
+            window.location.href = "main.html";
+          }
+        }, 1500);
+      } catch (error) {
+        message.textContent = error.message;
+        message.style.color = "red";
+      }
+    });
+
+    signOut(auth); // Force login every time
+  </script>
+</body>
+</html>

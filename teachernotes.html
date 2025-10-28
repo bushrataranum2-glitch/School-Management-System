@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Notes Upload</title>
+<link rel="stylesheet" href="teachernotes.css">
+</head>
+<body>
+<header>
+  <h1>Upload Study Notes (Link)</h1>
+  <p>Class: Grade 8 - Section A</p>
+</header>
+
+<main>
+  <form id="uploadForm">
+    <label for="subject">Subject:</label>
+    <input type="text" id="subject" required placeholder="Enter subject name">
+
+    <label for="topic">Topic:</label>
+    <input type="text" id="topic" required placeholder="Enter topic name">
+
+    <label for="fileLink">File Link (PDF/Docs):</label>
+    <input type="url" id="fileLink" required placeholder="Enter full URL to file">
+
+    <button type="submit">Upload Notes</button>
+  </form>
+  <p id="statusMessage"></p>
+</main>
+
+<script type="module">
+// Firebase Setup
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js';
+import { getFirestore, collection, addDoc } from 'https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js';
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+    authDomain: "login---signup-6f9a6.firebaseapp.com",
+    projectId: "login---signup-6f9a6",
+    storageBucket: "login---signup-6f9a6.firebasestorage.app",
+    messagingSenderId: "711673462357",
+    appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const uploadForm = document.getElementById('uploadForm');
+const statusMessage = document.getElementById('statusMessage');
+
+uploadForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const subject = document.getElementById('subject').value;
+    const topic = document.getElementById('topic').value;
+    const fileLink = document.getElementById('fileLink').value;
+
+    if (!fileLink) {
+        statusMessage.textContent = 'Please enter a file link.';
+        return;
+    }
+
+    const noteData = {
+        subject,
+        topic,
+        teacher: "Admin Teacher",
+        date: new Date().toLocaleDateString(),
+        fileUrl: fileLink
+    };
+
+    try {
+        await addDoc(collection(db, 'notes'), noteData);
+        statusMessage.textContent = 'Notes uploaded successfully!';
+        uploadForm.reset();
+    } catch (err) {
+        statusMessage.textContent = `Error: ${err.message}`;
+    }
+});
+</script>
+</body>
+</html>

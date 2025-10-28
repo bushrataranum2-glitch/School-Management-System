@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ 
+  <title>HINDI ASSIGNMENTS</title>
+  <link rel="stylesheet" href="hindi.css">
+</head>
+<body>
+
+<header>
+  <h1>HINDI ASSIGNMENTS</h1>
+  <p>Welcome to your Hindi Assignments Dashboard</p>
+</header>
+
+<main>
+
+  
+  <section class="assignments">
+    <h2>Assignment List</h2>
+
+    <div class="assignment-card">
+      <h3>Assignment 1: कविता पढ़ें</h3>
+      <p>“मधुशाला” कविता पढ़ें और मुख्य भाव लिखें।</p>
+      <p><strong>Due Date:</strong> 20 Oct 2025</p>
+    </div>
+
+    <div class="assignment-card">
+      <h3>Assignment 2: व्याकरण</h3>
+      <p>संज्ञा, सर्वनाम और क्रिया के उदाहरण लिखें।</p>
+      <p><strong>Due Date:</strong> 25 Oct 2025</p>
+    </div>
+
+    <div class="assignment-card">
+      <h3>Assignment 3: कहानी लेखन</h3>
+      <p>“मेरी पसंदीदा छुट्टी” विषय पर एक छोटी कहानी लिखें।</p>
+      <p><strong>Due Date:</strong> 30 Oct 2025</p>
+    </div>
+
+  </section>
+
+  
+  <section class="quiz">
+    <h2>Quick HINDI Quiz</h2>
+    <p>२५ को अंग्रेजी में क्या कहते हैं? <br> (What is २५ called in English?)</p>
+    <input type="text" placeholder="Your answer here">
+    <button>Submit</button>
+  </section>
+
+  
+  <section class="upload">
+    <h2>Submit Your Work</h2>
+    <p>Upload your completed assignment file here:</p>
+    <input type="file" name="upload">
+    <button>Upload</button>
+  </section>
+
+</main>
+
+<footer>
+  <p>Created by <strong>Bushra Taranum</strong> | Class 10 | 2025</p>
+</footer>
+
+<script>
+  
+  const quizButton = document.querySelector('.quiz button');
+  const quizInput = document.querySelector('.quiz input');
+  const quizSection = document.querySelector('.quiz');
+
+  quizButton.addEventListener('click', () => {
+    const answer = quizInput.value.trim().toLowerCase();
+    if (answer === "twenty-five" || answer === "twenty five") {
+      quizSection.innerHTML = `
+        <h2>✅ Correct! / सही उत्तर</h2>
+        <p>२५ को अंग्रेजी में "Twenty-Five" कहते हैं. (25 is "Twenty-Five" in English)</p>
+      `;
+    } else if (answer === "") {
+      alert("Please enter an answer before submitting! / उत्तर दर्ज करें।");
+    } else {
+      quizSection.innerHTML = `
+        <h2>❌ Incorrect! / गलत उत्तर</h2>
+        <p>सही उत्तर है: Twenty-Five (Correct answer: Twenty-Five)</p>
+      `;
+    }
+  });
+
+ 
+  const uploadButton = document.querySelector('.upload button');
+  const fileInput = document.querySelector('.upload input');
+  const uploadSection = document.querySelector('.upload');
+
+  uploadButton.addEventListener('click', () => {
+    if (fileInput.files.length === 0) {
+      alert("Please select a file before uploading! / कृपया फ़ाइल चुनें।");
+    } else {
+      const fileName = fileInput.files[0].name;
+      uploadSection.innerHTML = `
+        <h2>📎 File Uploaded!</h2>
+        <p>Successfully uploaded: <strong>${fileName}</strong></p>
+      `;
+    }
+  });
+</script>
+
+</body>
+</html>

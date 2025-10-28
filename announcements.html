@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Announcements</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Poppins, sans-serif;
+    background: #f5f7fb;
+    color: #1e293b;
+  }
+
+  /* Header */
+  header.h {
+    background: #2563eb;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .school {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .school .logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  .school h1 {
+    margin: 0;
+    font-size: 1.5em;
+  }
+
+  .school p {
+    margin: 0;
+    font-size: 0.9em;
+  }
+
+  .student {
+    text-align: right;
+  }
+
+  .student h2 {
+    margin: 0;
+    font-size: 1.3em;
+  }
+
+  .student p {
+    margin: 0;
+    font-size: 0.9em;
+  }
+
+  /* Main */
+  main.announcement-container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+
+  .announcement-header {
+    margin-bottom: 15px;
+  }
+
+  .announcement-header h2 {
+    color: #2563eb;
+    margin-bottom: 8px;
+  }
+
+  .announcement-header .note {
+    color: #555;
+    font-style: italic;
+  }
+
+  .announcement-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .announcement-card {
+    background: #fff;
+    border-left: 6px solid #2563eb;
+    border-radius: 10px;
+    padding: 15px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+
+  .announcement-card h3 {
+    margin: 0 0 5px 0;
+    color: #2563eb;
+  }
+
+  .announcement-card p {
+    margin: 0 0 8px 0;
+    color: #555;
+  }
+
+  .announcement-card .date {
+    font-size: 0.85em;
+    color: #888;
+  }
+
+  /* Footer */
+  footer.footer {
+    text-align: center;
+    padding: 15px 0;
+    background: #2563eb;
+    color: white;
+    font-size: 0.9em;
+  }
+
+  /* Responsive */
+  @media(max-width:700px){
+    header.h {
+      flex-direction: column;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .student {
+      text-align: center;
+    }
+
+    .announcement-card {
+      padding: 12px 15px;
+    }
+  }
+
+  @media(max-width:400px){
+    .school h1 {
+      font-size: 1.2em;
+    }
+    .student h2 {
+      font-size: 1.1em;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="h">
+  <div class="school">
+    <img src="logo.jpg" alt="School Logo" class="logo">
+    <div>
+      <h1>Sunrise Public School</h1>
+      <p>Academic Year: 2024–2025</p>
+    </div>
+  </div>
+  <div class="student">
+    <h2>Announcements</h2>
+    <p>Welcome, <span id="stu-name">Aarav Sharma</span></p>
+  </div>
+</header>
+
+<main class="announcement-container">
+  <section class="announcement-header">
+    <h2>Recent Announcements</h2>
+    <p class="note">No announcements available at the moment.</p>
+  </section>
+
+  <section class="announcement-list" id="announcement-list"></section>
+</main>
+
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+    authDomain: "login---signup-6f9a6.firebaseapp.com",
+    projectId: "login---signup-6f9a6",
+    storageBucket: "login---signup-6f9a6.firebasestorage.app",
+    messagingSenderId: "711673462357",
+    appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const announcementList = document.getElementById("announcement-list");
+  const note = document.querySelector(".note");
+
+  async function loadAnnouncements() {
+    const q = query(collection(db, "announcements"), orderBy("timestamp", "desc"));
+    const querySnapshot = await getDocs(q);
+
+    announcementList.innerHTML = "";
+    if (querySnapshot.empty) {
+      note.style.display = "block";
+      return;
+    }
+
+    note.style.display = "none";
+    querySnapshot.forEach((doc) => {
+      const data = doc.data();
+      const card = document.createElement("div");
+      card.classList.add("announcement-card");
+      card.innerHTML = `
+        <h3>${data.title}</h3>
+        <p>${data.description}</p>
+        <span class="date">Date: ${data.date}</span>
+      `;
+      announcementList.appendChild(card);
+    });
+  }
+
+  loadAnnouncements();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+/* Reset & Fonts */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #f0f4f8;
+    color: #1f2937;
+}
+
+/* HERO SECTION */
+.hero {
+    background: linear-gradient(90deg,#4f46e5,#2563eb);
+    background-image: url('schoo.jpg'); 
+    width: 100%;
+    height: 70vh;
+    color: white;
+    /* padding: 80px 20px; */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.hero .heading h1 {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.hero .heading h2 {
+    margin: 15px 0 30px 0;
+    font-size: 18px;
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+/* Buttons */
+.hero .box {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.hero .box div {
+    padding: 12px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.hero .b1 {
+    background: #fff;
+    color: #2563eb;
+}
+.hero .b1:hover {
+    background: #e0e7ff;
+}
+
+.hero .b2 {
+    background: #fbbf24;
+    color: #1f2937;
+}
+.hero .b2:hover {
+    background: #fcd34d;
+}
+
+/* FEATURES SECTION */
+.features {
+    max-width: 1200px;
+    margin: 50px auto;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.features h2 {
+    font-size: 28px;
+    margin-bottom: 40px;
+    color: #2563eb;
+}
+
+.feature-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.feature-card {
+    background: #fff;
+    padding: 25px 20px;
+    border-radius: 15px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+}
+
+.feature-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    color: #4f46e5;
+}
+
+.feature-card h3 a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.feature-card p {
+    font-size: 14px;
+    color: #334155;
+}
+
+/* Developer text */
+.features .developer {
+    margin-top: 50px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* RESPONSIVE STYLING */
+@media(max-width: 992px) {
+    .hero .heading h1 { font-size: 30px; }
+    .hero .heading h2 { font-size: 16px; }
+    .feature-card { padding: 20px 15px; }
+}
+
+@media(max-width: 720px) {
+    .hero { padding: 60px 15px; }
+    .hero .heading h1 { font-size: 26px; }
+    .hero .heading h2 { font-size: 15px; }
+    .hero .box div { width: 100%; text-align: center; }
+}
+
+@media(max-width: 480px) {
+    .features h2 { font-size: 24px; }
+    .feature-card h3 { font-size: 18px; }
+    .feature-card p { font-size: 13px; }
+    .features .developer { font-size: 12px; }
+}

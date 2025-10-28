@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard</title>
+<style>
+  /* Reset */
+  * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+
+  body { display:flex; min-height:100vh; background:#f5f7fb; }
+  a { text-decoration:none; color:inherit; }
+
+  /* Sidebar */
+  .sidebar {
+    width:220px;
+    background:#2563eb;
+    color:white;
+    min-height:100vh;
+    padding:20px 10px;
+    transition:0.3s;
+    position:fixed;
+    top:0; left:0;
+    overflow-y:auto;
+    z-index:1000;
+  }
+  .sidebar.active { left:-220px; }
+  .profile { text-align:center; margin-bottom:30px; }
+  .profile img { width:100px; height:100px; border-radius:50%; object-fit:cover; border:3px solid #4caf50; }
+  .profile h3 { margin-top:10px; font-size:18px; }
+
+  .menu { list-style:none; padding:0; }
+  .menu li { padding:12px 10px; cursor:pointer; transition:0.2s; }
+  .menu li.active, .menu li:hover { background:#1e40af; }
+  .menu a { display:block; color:white; }
+
+  /* Main content */
+  .main-content { flex:1; margin-left:220px; transition:0.3s; }
+  .main-content.full { margin-left:0; }
+  .top-nav { background:white; padding:15px 20px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 5px rgba(0,0,0,0.1); position:sticky; top:0; z-index:500; }
+  .top-nav h2 { font-size:20px; }
+  .user-info { display:flex; align-items:center; gap:10px; }
+  .user-info img { width:35px; height:35px; border-radius:50%; object-fit:cover; border:2px solid #4caf50; }
+
+  .menu-toggle { display:none; font-size:24px; background:none; border:none; cursor:pointer; }
+
+  /* Dashboard cards */
+  .dashboard-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:15px; padding:20px; }
+  .card { background:white; padding:20px; border-radius:10px; text-align:center; box-shadow:0 3px 10px rgba(0,0,0,0.1); transition:0.3s; }
+  .card:hover { transform:translateY(-5px); }
+  .card a { font-weight:600; display:block; margin-bottom:10px; }
+
+  .red { border-top:5px solid #ef4444; }
+  .gold { border-top:5px solid #f59e0b; }
+  .purple { border-top:5px solid #8b5cf6; }
+  .blue { border-top:5px solid #3b82f6; }
+  .teal { border-top:5px solid #14b8a6; }
+  .orange { border-top:5px solid #f97316; }
+
+  /* Responsive */
+  @media(max-width:992px){
+    .main-content { margin-left:0; }
+    .menu-toggle { display:block; }
+    .sidebar { left:-220px; }
+    .sidebar.active { left:0; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="profile">
+    <img id="teacherPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Teacher Photo">
+    <h3 id="teacherName">Teacher Name</h3>
+  </div>
+  <ul class="menu">
+    <li class="active">Dashboard</li>
+    <a href="teacherprofile.html"><li>Profile</li></a>
+    <a href="teacherassignment.html"><li>Assignments</li></a>
+    <a href="attendence.html"><li>Attendance</li></a>
+    <a href="teachernotes.html"><li>Notes</li></a>
+    <a href="result.html"><li>Results</li></a>
+    <a href="timetables.html"><li>Timetable</li></a>
+    <a href="announcement.html"><li>Announcements</li></a>
+    <a href="admin_chat.html"><li>Chat</li></a>
+  </ul>
+</aside>
+
+<div class="main-content" id="mainContent">
+  <header class="top-nav">
+   
+    <h2>Teacher Dashboard</h2>
+    <div class="user-info">
+      <img id="topTeacherPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Teacher">
+      <span id="topTeacherName">Teacher Name</span>
+    </div>
+     <button class="menu-toggle" id="menu-toggle">☰</button>
+  </header>
+
+  <section class="dashboard-cards">
+    <div class="card red">
+      <a href="teacherassignment.html">Assignments</a>
+      <p>Upload / Review</p>
+    </div>
+    <div class="card gold">
+      <a href="attendence.html">Attendance</a>
+      <p>Mark Today</p>
+    </div>
+    <div class="card purple">
+      <a href="teachernotes.html">Notes</a> 
+      <p>Upload Study Notes</p>
+    </div>
+    <div class="card blue">
+      <a href="result.html">Results</a>
+      <p>Enter Marks</p>
+    </div>
+    <div class="card teal">
+      <a href="timetables.html">Timetable</a>
+      <p>Edit Schedule</p>
+    </div>
+    <div class="card orange">
+      <a href="announcement.html">Announcements</a>
+      <p>Post Updates</p>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+    authDomain: "login---signup-6f9a6.firebaseapp.com",
+    projectId: "login---signup-6f9a6",
+    storageBucket: "login---signup-6f9a6.appspot.com",
+    messagingSenderId: "711673462357",
+    appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const teacherPhoto = document.getElementById('teacherPhoto');
+  const teacherName = document.getElementById('teacherName');
+  const topTeacherPhoto = document.getElementById('topTeacherPhoto');
+  const topTeacherName = document.getElementById('topTeacherName');
+
+  onAuthStateChanged(auth, async user => {
+    if(!user){
+      alert("Please login first!");
+      window.location.href = "login.html";
+      return;
+    }
+    const email = user.email;
+    const docRef = doc(db, "teachers", email);
+    const docSnap = await getDoc(docRef);
+
+    if(docSnap.exists()){
+      const data = docSnap.data();
+      teacherName.textContent = data.name || "Teacher Name";
+      teacherPhoto.src = data.photo || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
+      topTeacherName.textContent = data.name || "Teacher Name";
+      topTeacherPhoto.src = data.photo || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
+    }
+  });
+
+  // Hamburger toggle
+  const toggleBtn = document.getElementById('menu-toggle');
+  const sidebar = document.getElementById('sidebar');
+  const mainContent = document.getElementById('mainContent');
+  toggleBtn.addEventListener('click', ()=>{
+    sidebar.classList.toggle('active');
+    mainContent.classList.toggle('full');
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Result Management</title>
+<style>
+body { font-family: Poppins, sans-serif; margin:0; background:#f5f7fb; color:#1e293b; }
+.container { max-width:1200px; margin:20px auto; padding:15px; box-sizing:border-box; }
+h1,h2 { color:#2563eb; text-align:center; }
+form { background:white; padding:15px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); margin-bottom:20px; }
+.form-group { margin-bottom:10px; }
+label { display:block; margin-bottom:5px; font-weight:bold; }
+input, select { width:100%; padding:8px; border-radius:5px; border:1px solid #ccc; box-sizing:border-box; }
+button { padding:10px 15px; background:#2563eb; color:white; border:none; border-radius:5px; cursor:pointer; }
+button:hover { background:#1e40af; }
+#message { margin-top:10px; font-weight:bold; text-align:center; }
+.table-container { overflow-x:auto; margin-top:15px; }
+table { width:100%; border-collapse:collapse; min-width:600px; }
+th, td { border:1px solid #e2e8f0; padding:8px; text-align:center; white-space: nowrap; }
+th { background:#2563eb; color:white; }
+td.editable { background:#fefefe; cursor:pointer; }
+.status-pass { color:green; font-weight:bold; }
+.status-fail { color:red; font-weight:bold; }
+.actions button { margin:3px; padding:5px 10px; font-size:12px; }
+.search-export { display:flex; flex-wrap:wrap; justify-content:space-between; margin-bottom:10px; }
+.search-export input { flex:1 1 200px; margin-bottom:5px; padding:8px; border-radius:5px; border:1px solid #ccc; }
+.search-export button { flex:0 0 auto; padding:8px 15px; margin-left:5px; }
+@media(max-width:992px){
+  .container { padding:10px; }
+  th, td { font-size:14px; padding:6px; }
+}
+@media(max-width:600px){
+  h1,h2 { font-size:20px; }
+  form input, form select, .search-export input { font-size:14px; }
+  .actions button { font-size:10px; padding:5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Teacher Result Management</h1>
+
+<form id="resultForm">
+  <h2>Upload Student Result</h2>
+
+  <div class="form-group">
+    <label for="studentSelect">Select Student:</label>
+    <select id="studentSelect" required>
+      <option value="">--Select Student--</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="classSelect">Class:</label>
+    <input type="text" id="classSelect" readonly>
+  </div>
+
+  <div class="form-group">
+    <label for="subjectSelect">Subject:</label>
+    <select id="subjectSelect" required>
+      <option value="">--Select Subject--</option>
+      <option value="English">English</option>
+      <option value="Mathematics">Mathematics</option>
+      <option value="Physics">Physics</option>
+      <option value="Chemistry">Chemistry</option>
+      <option value="Biology">Biology</option>
+      <option value="Social">Social</option>
+      <option value="Hindi">Hindi</option>
+      <option value="Computer">Computer</option>
+      <option value="General Knowledge">General Knowledge</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="marks">Marks Obtained:</label>
+    <input type="number" id="marks" placeholder="Enter Marks" required>
+  </div>
+  <div class="form-group">
+    <label for="maxMarks">Max Marks:</label>
+    <input type="number" id="maxMarks" placeholder="Enter Maximum Marks" required>
+  </div>
+  <button type="submit">Upload Result</button>
+  <p id="message"></p>
+</form>
+
+<div>
+  <h2>All Student Results</h2>
+  <div class="search-export">
+    <input type="text" id="search" placeholder="Search by Student ID or Name">
+    <button id="exportBtn">Export CSV</button>
+  </div>
+  <div class="table-container">
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Class</th>
+          <th>Subject</th>
+          <th>Marks Obtained</th>
+          <th>Max Marks</th>
+          <th>Grade</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, updateDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyZ8ktJkVtE7ap73r9f9stopotYDk02XM",
+  authDomain: "login---signup-6f9a6.firebaseapp.com",
+  projectId: "login---signup-6f9a6",
+  storageBucket: "login---signup-6f9a6.firebasestorage.app",
+  messagingSenderId: "711673462357",
+  appId: "1:711673462357:web:a002f3d34d504a9e085edc"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const studentSelect = document.getElementById("studentSelect");
+const classSelect = document.getElementById("classSelect");
+const subjectSelect = document.getElementById("subjectSelect");
+const marksInput = document.getElementById("marks");
+const maxMarksInput = document.getElementById("maxMarks");
+const form = document.getElementById("resultForm");
+const message = document.getElementById("message");
+const resultsTable = document.querySelector("#resultsTable tbody");
+const searchInput = document.getElementById("search");
+const exportBtn = document.getElementById("exportBtn");
+
+let students = [];
+
+// Load students from Firestore
+async function loadStudents(){
+  const snapshot = await getDocs(collection(db, "students"));
+  students = snapshot.docs.map(d=>({id: d.id, ...d.data()}));
+  studentSelect.innerHTML = '<option value="">--Select Student--</option>';
+  students.forEach(s=>{
+    studentSelect.innerHTML += `<option value="${s.id}">${s.name} (${s.roll})</option>`;
+  });
+}
+
+studentSelect.addEventListener("change", ()=>{
+  const selected = students.find(s=>s.id === studentSelect.value);
+  if(selected){
+    classSelect.value = selected.class || "";
+  } else {
+    classSelect.value = "";
+  }
+});
+
+// Calculate grade
+function calculateGrade(marks, maxMarks){
+  const percent = (marks/maxMarks)*100;
+  if(percent>=90) return "A+";
+  else if(percent>=80) return "A";
+  else if(percent>=70) return "B+";
+  else if(percent>=60) return "B";
+  else if(percent>=50) return "C";
+  else return "F";
+}
+
+// Load results
+async function loadResults(filter=""){
+  resultsTable.innerHTML = "";
+  const snapshot = await getDocs(collection(db, "results"));
+  snapshot.forEach(docSnap=>{
+    const data = docSnap.data();
+    const id = docSnap.id;
+    if(data.studentName.toLowerCase().includes(filter.toLowerCase()) || data.roll.toLowerCase().includes(filter.toLowerCase())){
+      const grade = calculateGrade(data.marks, data.maxMarks);
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${data.roll}</td>
+        <td>${data.studentName}</td>
+        <td>${data.email}</td>
+        <td>${data.class}</td>
+        <td>${data.subject}</td>
+        <td class="editable" contenteditable="true">${data.marks}</td>
+        <td class="editable" contenteditable="true">${data.maxMarks}</td>
+        <td>${grade}</td>
+        <td class="actions">
+          <button data-id="${id}" class="updateBtn">Update</button>
+          <button data-id="${id}" class="deleteBtn">Delete</button>
+        </td>
+      `;
+      resultsTable.appendChild(row);
+    }
+  });
+}
+
+// Form submit
+form.addEventListener("submit", async e=>{
+  e.preventDefault();
+  const studentId = studentSelect.value;
+  const student = students.find(s=>s.id===studentId);
+  if(!student){ message.style.color="red"; message.textContent="Select a valid student!"; return; }
+  const subject = subjectSelect.value.trim();
+  const marks = Number(marksInput.value);
+  const maxMarks = Number(maxMarksInput.value);
+
+  try{
+    await addDoc(collection(db,"results"),{
+      roll: student.roll,
+      studentId,
+      studentName: student.name,
+      email: student.email,
+      class: student.class,
+      subject,
+      marks,
+      maxMarks
+    });
+    message.style.color="green";
+    message.textContent="Result uploaded successfully!";
+    form.reset();
+    loadResults();
+  }catch(err){
+    console.error(err);
+    message.style.color="red";
+    message.textContent="Error uploading result!";
+  }
+});
+
+// Search
+searchInput.addEventListener("input", ()=>{ loadResults(searchInput.value); });
+
+// Update/Delete
+resultsTable.addEventListener("click", async e=>{
+  const tr = e.target.closest("tr");
+  const id = e.target.dataset.id;
+  if(e.target.classList.contains("updateBtn")){
+    try {
+      const marks = Number(tr.children[5].textContent);
+      const maxMarks = Number(tr.children[6].textContent);
+      await updateDoc(doc(db,"results",id),{marks, maxMarks});
+      tr.children[7].textContent = calculateGrade(marks,maxMarks);
+      message.style.color="green";
+      message.textContent="Result updated successfully!";
+    } catch(err){
+      console.error(err);
+      message.style.color="red";
+      message.textContent="Error updating result!";
+    }
+  }
+  if(e.target.classList.contains("deleteBtn")){
+    if(confirm("Are you sure to delete?")){
+      try{
+        await deleteDoc(doc(db,"results",id));
+        tr.remove();
+        message.style.color="green";
+        message.textContent="Result deleted successfully!";
+      }catch(err){
+        console.error(err);
+        message.style.color="red";
+        message.textContent="Error deleting result!";
+      }
+    }
+  }
+});
+
+// Export CSV
+exportBtn.addEventListener("click", ()=>{
+  const rows = Array.from(resultsTable.querySelectorAll("tr"));
+  const csv = [];
+  csv.push(["Roll No","Name","Email","Class","Subject","Marks Obtained","Max Marks","Grade"]);
+  rows.forEach(row=>{
+    const cells = Array.from(row.children);
+    csv.push(cells.slice(0,8).map(c=>c.textContent));
+  });
+  const csvStr = csv.map(r=>r.join(",")).join("\n");
+  const blob = new Blob([csvStr],{type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download="results.csv";
+  a.click();
+});
+
+loadStudents().then(()=>loadResults());
+</script>
+
+</body>
+</html>

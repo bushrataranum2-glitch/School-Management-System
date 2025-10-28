@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>School Calendar — Holidays & Exam Dates (2025)</title>
+  <link rel="stylesheet" href="calender.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>School Calendar — Holidays & Exam Dates (2025)</h1>
+      <div class="controls">
+        <div class="legend">
+          <div class="item"><span class="dot holiday"></span> Holiday</div>
+          <div class="item"><span class="dot exam"></span> Exam</div>
+          <div class="item"><span class="dot schooloff"></span> School Off</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="month-selector" id="monthSelector"></div>
+
+    <div class="calendar-grid" id="calendarGrid">
+      
+    </div>
+
+    <div class="popup" id="popup">
+      <h4 id="popupDate">Date</h4>
+      <p id="popupDay">Day</p>
+      <div class="events-list" id="eventsList"></div>
+      <div style="text-align:right;margin-top:8px">
+        <button class="btn" id="closePopup">Close</button>
+      </div>
+    </div>
+
+    <footer>
+      Tip: click any colored event to view details.  
+      Edit events in the JavaScript section to change holidays or exam dates.
+    </footer>
+  </div>
+
+  <script>
+    const YEAR = 2025;
+
+   
+    const events = [
+      { date: `${YEAR}-01-01`, title: "New Year’s Day", type: "holiday" },
+      { date: `${YEAR}-01-26`, title: "Republic Day", type: "holiday" },
+      { date: `${YEAR}-03-10`, title: "Term 1 Exams Start", type: "exam" },
+      { date: `${YEAR}-03-15`, title: "Term 1 Exams End", type: "exam" },
+      { date: `${YEAR}-05-01`, title: "Labour Day", type: "holiday" },
+      { date: `${YEAR}-07-15`, title: "Unit Test 1 Start", type: "exam" },
+      { date: `${YEAR}-07-18`, title: "Unit Test 1 End", type: "exam" },
+      { date: `${YEAR}-08-15`, title: "Independence Day", type: "holiday" },
+      { date: `${YEAR}-09-10`, title: "Midterm Exams Start", type: "exam" },
+      { date: `${YEAR}-09-20`, title: "Midterm Exams End", type: "exam" },
+      { date: `${YEAR}-10-02`, title: "Gandhi Jayanti", type: "holiday" },
+      { date: `${YEAR}-12-10`, title: "Final Exams Start", type: "exam" },
+      { date: `${YEAR}-12-20`, title: "Final Exams End", type: "exam" },
+      { date: `${YEAR}-12-25`, title: "Christmas", type: "holiday" },
+    ];
+
+    const eventsByDate = {};
+    events.forEach(ev => {
+      if(!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+      eventsByDate[ev.date].push(ev);
+    });
+
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const calendarGrid = document.getElementById('calendarGrid');
+    const monthSelector = document.getElementById('monthSelector');
+    const popup = document.getElementById('popup');
+    const popupDate = document.getElementById('popupDate');
+    const popupDay = document.getElementById('popupDay');
+    const eventsList = document.getElementById('eventsList');
+    const closePopup = document.getElementById('closePopup');
+
+    
+    monthNames.forEach((m, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'month-chip';
+      chip.textContent = m;
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.month-chip').forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active');
+        document.getElementById(`month-${idx}`).scrollIntoView({behavior:'smooth', block:'center'});
+      });
+      monthSelector.appendChild(chip);
+    });
+
+    for(let m=0;m<12;m++){
+      const card = document.createElement('div');
+      card.className = 'month-card';
+      card.id = `month-${m}`;
+
+      const title = document.createElement('div');
+      title.className = 'month-title';
+      title.innerHTML = `<h3>${monthNames[m]} ${YEAR}</h3>`;
+      card.appendChild(title);
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      thead.innerHTML = `<tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>`;
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const firstDay = new Date(YEAR, m, 1).getDay();
+      const daysInMonth = new Date(YEAR, m+1, 0).getDate();
+
+      let row = document.createElement('tr');
+      for(let i=0;i<firstDay;i++) row.appendChild(document.createElement('td'));
+
+      for(let d=1; d<=daysInMonth; d++){
+        const cell = document.createElement('td');
+        const dateStr = `${YEAR}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const dateObj = new Date(YEAR, m, d);
+        const dow = dateObj.toLocaleDateString('en-US',{weekday:'long'});
+        const wrapper = document.createElement('div');
+        wrapper.className = 'date-cell';
+        const num = document.createElement('div');
+        num.className = 'date-num';
+        num.textContent = d;
+        wrapper.appendChild(num);
+
+        if(eventsByDate[dateStr]){
+          eventsByDate[dateStr].forEach(ev=>{
+            const pill = document.createElement('div');
+            pill.className = `event-pill ${ev.type}`;
+            pill.textContent = ev.title;
+            pill.addEventListener('click', (e)=>{
+              e.stopPropagation();
+              showPopup(dateStr, dow, eventsByDate[dateStr]);
+            });
+            wrapper.appendChild(pill);
+          });
+        }
+
+        cell.appendChild(wrapper);
+        row.appendChild(cell);
+        if(new Date(YEAR,m,d).getDay() === 6){
+          tbody.appendChild(row);
+          row = document.createElement('tr');
+        }
+      }
+
+      tbody.appendChild(row);
+      table.appendChild(tbody);
+      card.appendChild(table);
+      calendarGrid.appendChild(card);
+    }
+
+    function showPopup(dateStr, dow, events){
+      popupDate.textContent = formatNiceDate(dateStr);
+      popupDay.textContent = dow + " • " + dateStr;
+      eventsList.innerHTML = '';
+      events.forEach(ev=>{
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `<div class="left">${ev.title}</div><div class="right">${ev.type}</div>`;
+        eventsList.appendChild(row);
+      });
+      popup.style.display = 'block';
+    }
+
+    closePopup.addEventListener('click', ()=> popup.style.display = 'none');
+    window.addEventListener('click', e=>{
+      if(!popup.contains(e.target) && popup.style.display==='block'){
+        popup.style.display='none';
+      }
+    });
+
+    function formatNiceDate(ds){
+      const [y,m,d] = ds.split('-');
+      return `${parseInt(d)} ${monthNames[parseInt(m)-1]} ${y}`;
+    }
+  </script>
+</body>
+</html>

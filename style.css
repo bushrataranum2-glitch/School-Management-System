@@ -1,0 +1,105 @@
+*{
+    margin: 0;
+    padding: 0;
+}
+body {
+    margin: 0;
+    /* height: 100vh; */
+    background: radial-gradient(circle at bottom, #0d1b2a, #000);
+    /* overflow: hidden; */
+  }
+
+  /* 🌟 Stars setup */
+  .stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 4px;
+    background: white;
+    box-shadow:
+      100px 80px white,
+      150px 120px white,
+      300px 200px white,
+      450px 60px white,
+      600px 300px white,
+      800px 150px white,
+      900px 400px white,
+      1100px 250px white,
+      1200px 180px white,
+      1300px 320px white,
+      1400px 500px white,
+      1600px 100px white;
+    
+    animation: twinkle 1.5s infinite alternate;
+  }
+
+  @keyframes twinkle {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+  }
+.image{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-top: 10px;
+}
+.text{
+    width: 100%;
+    display: flex;
+    color: white;
+}
+.text p{
+    
+
+    font-size: 150%;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    padding-left: 3%;
+}
+.chapter{
+     width: 100%;
+    display: flex;
+    justify-content: center;
+    color:rgb(125, 123, 240);
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    justify-content: center;
+   
+}
+.merihar{
+     width: 100%;
+    display: flex;
+    justify-content:center;
+    color:rgb(224, 99, 199);
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    
+}
+.c1{
+color:white;
+font-family: Georgia, 'Times New Roman', Times, serif;
+font-size: 150%;
+padding-left: 3%;
+}
+.KHOBSURAT{
+    color:white;
+font-family:Georgia, 'Times New Roman', Times, serif;
+font-size:150%;
+padding-left: 3%;
+}
+.box{
+    display: flex;
+    width: 100%;
+    color: white;
+    gap: 15px;
+}
+.b1, .b2, .b3, .b4{
+    width: 23%;
+    border: 2px solid red;
+    border-radius: 25px;
+    padding: 20px;
+}
+/* body{
+    background-image: url(schoo.jpg);
+    background-repeat: no-repeat;
+    background-size: 100%;
+    height: 100%;/*
+} 
